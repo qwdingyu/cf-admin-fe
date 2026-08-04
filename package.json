@@ -1,7 +1,7 @@
 {
-  "name": "@usethink/cf-admin",
+  "name": "@usethink/cf-admin-fe",
   "version": "0.1.0",
-  "description": "Vue 3 admin kit for CF product family — composables, shell components, design tokens",
+  "description": "Vue 3 frontend admin kit for CF product family \u2014 composables, shell components, design tokens (FE only; not cf-core)",
   "type": "module",
   "private": false,
   "files": [
@@ -61,10 +61,24 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "keywords": [
-    "vue3",
     "admin",
+    "cf-admin-fe",
     "cloudflare",
-    "composables"
+    "composables",
+    "frontend",
+    "vue3"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qwdingyu/cf-admin-fe.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qwdingyu/cf-admin-fe/issues"
+  },
+  "homepage": "https://github.com/qwdingyu/cf-admin-fe#readme",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

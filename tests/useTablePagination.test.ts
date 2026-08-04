@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { useTablePagination } from '@usethink/cf-admin'
+import { useTablePagination } from '@usethink/cf-admin-fe'
 
 describe('useTablePagination (kit export)', () => {
   it('clamps to the last valid page after a destructive refresh', () => {

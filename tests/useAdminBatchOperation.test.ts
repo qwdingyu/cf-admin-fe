@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { useAdminBatchOperation } from '@usethink/cf-admin'
+import { useAdminBatchOperation } from '@usethink/cf-admin-fe'
 
 describe('useAdminBatchOperation (kit export)', () => {
   it('tracks progress and returns failed items for a focused retry', async () => {

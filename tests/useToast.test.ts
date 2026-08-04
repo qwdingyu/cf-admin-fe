@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
-import { MAX_TOASTS, useToast } from '@usethink/cf-admin'
+import { MAX_TOASTS, useToast } from '@usethink/cf-admin-fe'
 
 describe('useToast (kit export)', () => {
   beforeEach(() => {

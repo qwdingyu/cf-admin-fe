@@ -1,6 +1,6 @@
 import { nextTick } from 'vue'
 import { describe, expect, it } from 'vitest'
-import { useConfirmDialog } from '@usethink/cf-admin'
+import { useConfirmDialog } from '@usethink/cf-admin-fe'
 
 describe('useConfirmDialog (kit export)', () => {
   it('resolves false when the dialog is dismissed', async () => {

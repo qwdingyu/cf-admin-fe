@@ -12,7 +12,7 @@ import {
   AdminModal,
   ConfirmDialog,
   ToastContainer,
-} from '@usethink/cf-admin'
+} from '@usethink/cf-admin-fe'
 import { ref } from 'vue'
 
 describe('import smoke (shipped entry)', () => {

@@ -1,6 +1,6 @@
 import { nextTick, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
-import { useTableSelection } from '@usethink/cf-admin'
+import { useTableSelection } from '@usethink/cf-admin-fe'
 
 interface Row {
   id: string

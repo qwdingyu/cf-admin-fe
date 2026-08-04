@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@usethink/cf-admin': resolve(__dirname, 'src/index.ts'),
+      '@usethink/cf-admin-fe': resolve(__dirname, 'src/index.ts'),
     },
   },
   test: {

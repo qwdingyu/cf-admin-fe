@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import * as root from '@usethink/cf-admin'
+import * as root from '@usethink/cf-admin-fe'
 import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const pkgRoot = resolve(here, '..')
 
-describe('cf-admin public API surface', () => {
+describe('cf-admin-fe public API surface', () => {
   it('exports required composables from package root', () => {
     expect(typeof root.useTablePagination).toBe('function')
     expect(typeof root.useTableSelection).toBe('function')

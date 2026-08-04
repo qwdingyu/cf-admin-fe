@@ -1,9 +1,9 @@
 /**
- * @usethink/cf-admin — Vue 3 admin foundation for CF product family.
+ * @usethink/cf-admin-fe — Vue 3 admin foundation for CF product family.
  *
- * Import composables from root or `@usethink/cf-admin/composables`.
- * Import components from `@usethink/cf-admin/components`.
- * Import styles: `import '@usethink/cf-admin/styles'`.
+ * Import composables from root or `@usethink/cf-admin-fe/composables`.
+ * Import components from `@usethink/cf-admin-fe/components`.
+ * Import styles: `import '@usethink/cf-admin-fe/styles'`.
  */
 
 export {
