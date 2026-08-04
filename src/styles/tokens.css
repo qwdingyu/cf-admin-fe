@@ -1,0 +1,102 @@
+/* @usethink/cf-admin design tokens — shared CF admin dark theme */
+:root {
+  --tg-bg: #0a0e17;
+  --tg-bg-rgb: 10, 14, 23;
+  --tg-text: #f0f2f5;
+  --tg-hint: #9aa4b2;
+  --tg-link: #3b82f6;
+  --tg-btn: #60a5fa;
+  --tg-btn-text: #ffffff;
+  --tg-secondary-bg: #151b28;
+  --tg-secondary-bg-rgb: 21, 27, 40;
+  --tg-header-bg: #0a0e17;
+  --tg-bottom-bar-bg: #111827;
+  --tg-top-bar-bg: #0a0e17;
+  --tg-destructive: #ef4444;
+  --tg-section-bg: #151b28;
+
+  --admin-sidebar-w: 160px;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-2: rgba(255, 255, 255, 0.07);
+  --surface-hover: rgba(255, 255, 255, 0.10);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --admin-accent: #f59e0b;
+  --admin-accent-soft: rgba(245, 158, 11, 0.14);
+  --admin-accent-border: rgba(245, 158, 11, 0.38);
+  --admin-accent-hover: rgba(245, 158, 11, 0.22);
+  --admin-accent-text: #fbbf24;
+  --admin-success: #6ee7b7;
+  --admin-success-soft: rgba(52, 211, 153, 0.12);
+  --admin-success-border: rgba(52, 211, 153, 0.28);
+  --admin-danger: #fca5a5;
+  --admin-danger-soft: rgba(248, 113, 113, 0.12);
+  --admin-danger-border: rgba(248, 113, 113, 0.28);
+  --admin-warning: #fbbf24;
+  --admin-warning-soft: rgba(251, 191, 36, 0.12);
+  --admin-warning-border: rgba(251, 191, 36, 0.28);
+  --admin-info: var(--admin-accent-text);
+  --admin-info-soft: var(--admin-accent-soft);
+  --admin-info-border: var(--admin-accent-border);
+
+  --tg-surface-2: var(--surface-2);
+  --tg-border: var(--border);
+  --tg-muted: var(--tg-hint);
+
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+
+  --admin-content-pad: 10px;
+  --admin-card-pad: 10px;
+  --admin-cell-pad: 6px 8px;
+  --admin-font-base: 13px;
+  --admin-font-sm: 11px;
+  --admin-stack-gap: 8px;
+  --admin-inline-gap: 8px;
+  --admin-control-gap: 8px;
+  --admin-card-gap: 10px;
+  --admin-control-height: 34px;
+  --admin-control-height-sm: 26px;
+}
+
+@media (min-width: 770px) {
+  :root {
+    --admin-content-pad: 12px;
+    --admin-card-pad: 12px;
+    --admin-cell-pad: 6px 10px;
+    --admin-stack-gap: 10px;
+    --admin-control-gap: 10px;
+    --admin-inline-gap: 8px;
+    --admin-card-gap: 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --admin-content-pad: 12px;
+    --admin-card-pad: 12px;
+    --admin-cell-pad: 6px 10px;
+    --admin-font-base: 13px;
+    --admin-font-sm: 11px;
+    --admin-stack-gap: 10px;
+    --admin-control-gap: 10px;
+    --admin-inline-gap: 8px;
+    --admin-card-gap: 12px;
+  }
+}
