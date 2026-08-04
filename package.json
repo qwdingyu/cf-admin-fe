@@ -1,7 +1,7 @@
 {
   "name": "@usethink/cf-admin-fe",
-  "version": "0.1.0",
-  "description": "Vue 3 frontend admin kit for CF product family \u2014 composables, shell components, design tokens (FE only; not cf-core)",
+  "version": "0.1.1",
+  "description": "Vue 3 frontend admin kit for CF product family — composables, shell components, design tokens (FE only; not cf-core)",
   "type": "module",
   "private": false,
   "files": [
