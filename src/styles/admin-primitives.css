@@ -177,6 +177,11 @@
 /* ── 表格容器 ──
  * 滚动裁剪发生在这里（overflow: auto）。sticky 表头相对 .table-wrap 吸顶。
  * 禁止在页面 scoped 再写一套 table-wrap / th sticky。
+ *
+ * 滚动条策略（勿用 scrollbar-gutter: stable）：
+ * - stable 会在无溢出时也预留纵向槽，表右侧出现「缺口」、最后一列与圆角边框不对齐；
+ * - 默认 auto：仅在真正溢出时占位；细滚动条见下方 ::-webkit-scrollbar。
+ * 弹层/长卡片列表可另用 stable（防布局跳动）；表格以视觉对齐优先。
  */
 .table-wrap {
   background: var(--tg-secondary-bg, #151b28);
@@ -184,7 +189,6 @@
   border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
   flex: 1;
   min-height: 0;
   /* 建立独立层叠上下文，避免表头与外部 sticky toolbar 抢 z-index */
