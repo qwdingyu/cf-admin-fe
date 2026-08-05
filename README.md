@@ -2,7 +2,7 @@
 
 面向 Cloudflare 产品家族（`cf-shop`、`cf-lottery`、`cf-auth` 以及未来的 CF 管理端应用）的 Vue 3 **管理端基础套件（admin foundation）**。
 
-**状态：** **0.2.6** — 基础套件 + 双会话模型 + 错误/批处理助手 + 日志元数据/`offset` 查询 + **`copyWithToast`** + 列表 recipe。完整用法见 **[`docs/002_cf-admin-fe使用说明书与注意事项.md`](./docs/002_cf-admin-fe使用说明书与注意事项.md)**；起步清单见 `recipes/README.md`。
+**状态：** **0.2.7** — 在 0.2.6 基础上修复 `.table-wrap` 右侧滚动条槽缺口（去掉 `scrollbar-gutter: stable`）。完整用法见 **[`docs/002_cf-admin-fe使用说明书与注意事项.md`](./docs/002_cf-admin-fe使用说明书与注意事项.md)**；起步清单见 `recipes/README.md`；路线图与做/不做裁决见 **[`docs/003_cf-admin-fe极致化方案与取舍_2026-08-05.md`](./docs/003_cf-admin-fe极致化方案与取舍_2026-08-05.md)**。
 
 **核心目标：** 最大化共享 **管理端前端基础套件**，让 CF 产品快速搭建 — **不**通过克隆业务页面实现，也 **不** 强迫每个产品套用 shop 的 Bearer 模式。
 
@@ -287,6 +287,7 @@ npm pack         # 触发 prepack→build；入口仍以 src/ 为准
 - **0.2.5** — `createAdminFlagSession`、request `onSuccess` / credentials、cookie recipes（cf-auth 验证）
 - **0.2.6** — `toErrorMessage`、批量 toast/数量上限；`formatMetadata` + `AdminMetadataDetail`；`buildAdminOffsetParams` / `applyAdminOffsetParams`；`copyWithToast`；`recipes/list-page.snippet.ts`；封包 clean/prepack/LICENSE；完整说明书 `docs/002_…`
 - **0.2.6 文档收口（无 API 变更）** — README/recipes/001/002 对齐：string vs number offset、batch `limit` 须跟后端 max、shop §5.8 接线对照、MetadataDetail「新页优先」
+- **0.2.7** — `.table-wrap` 去掉 `scrollbar-gutter: stable`，消除无溢出时表格右侧缺口
 
 ## 许可证
 
