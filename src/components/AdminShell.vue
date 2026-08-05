@@ -34,19 +34,9 @@
         <slot name="nav-extra" />
       </nav>
 
-      <div class="sidebar-footer">
-        <slot name="sidebar-footer">
-          <div class="sidebar-user">
-            <span class="sidebar-user-avatar">{{ userAvatar }}</span>
-            <span class="sidebar-user-name">{{ userName }}</span>
-          </div>
-          <button
-            v-if="showLogout"
-            class="btn btn-ghost btn-xs sidebar-logout"
-            type="button"
-            @click="$emit('logout')"
-          >{{ resolvedLogoutLabel }}</button>
-        </slot>
+      <!-- 仅当产品显式提供 #sidebar-footer 时渲染（默认用户信息在顶栏右上，省侧栏高度） -->
+      <div v-if="$slots['sidebar-footer']" class="sidebar-footer">
+        <slot name="sidebar-footer" />
       </div>
     </aside>
 
@@ -70,6 +60,10 @@
         </div>
         <div class="admin-header-actions">
           <slot name="header-actions" />
+          <div v-if="showUser" class="header-user" :title="userName">
+            <span class="header-user-avatar" aria-hidden="true">{{ userAvatar }}</span>
+            <span class="header-user-name">{{ userName }}</span>
+          </div>
           <button
             v-if="showLogout"
             class="btn btn-ghost header-logout"
@@ -112,6 +106,8 @@ const props = withDefaults(
     pageTitle?: string
     userName?: string
     userAvatar?: string
+    /** 顶栏右上展示头像+名称（默认 true；侧栏底默认不再占位） */
+    showUser?: boolean
     showLogout?: boolean
     logoutLabel?: string
     toggleSidebarLabel?: string
@@ -123,6 +119,7 @@ const props = withDefaults(
     pageTitle: '',
     userName: 'Admin',
     userAvatar: 'A',
+    showUser: true,
     showLogout: true,
     logoutLabel: '',
     toggleSidebarLabel: '',
@@ -249,26 +246,7 @@ function onNavClick(to: string) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.sidebar-user {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.sidebar-user-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--admin-accent, #f59e0b);
-  color: #111;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .admin-main {
@@ -320,6 +298,57 @@ function onNavClick(to: string) {
   flex-shrink: 0;
 }
 
+.header-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 160px;
+  min-width: 0;
+  padding: 2px 4px 2px 2px;
+  border-radius: 999px;
+}
+
+.header-user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--admin-accent, #f59e0b);
+  color: #111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.header-user-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tg-text, #f0f2f5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-logout {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 6px;
+  color: var(--tg-hint, #9aa4b2);
+  background: transparent;
+  cursor: pointer;
+}
+
+.header-logout:hover {
+  color: var(--tg-text, #f0f2f5);
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .admin-content {
   flex: 1;
   min-height: 0;
@@ -358,6 +387,10 @@ function onNavClick(to: string) {
   }
   .admin-main {
     margin-left: 0;
+  }
+  /* 窄屏顶栏优先保退出；名称可藏，头像仍可见 */
+  .header-user-name {
+    display: none;
   }
 }
 </style>

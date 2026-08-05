@@ -2,7 +2,9 @@
   <!--
     RECIPE — 产品 AdminLayout 外壳。
     将 menuItems + brand 替换为产品的 i18n / 配置。
-    可选插槽：#nav-extra（平台链接）、#banner（仿冒登录）、#header-actions（语言）。
+    可选插槽：#nav-extra（平台链接）、#banner（仿冒登录）、#header-actions（语言，在顶栏用户信息左侧）。
+    用户头像/名称/退出默认在顶栏右上；侧栏底默认不占位（菜单多时省高）。
+    若需自定义侧栏底：#sidebar-footer（有内容才渲染）。
   -->
   <AdminShell
     :brand="brand"
@@ -14,7 +16,7 @@
     @navigate="onNavClick"
   >
     <template #header-actions>
-      <!-- 产品：语言选择、环境徽标等 -->
+      <!-- 产品：语言选择、环境徽标等（出现在用户信息与退出左侧） -->
       <slot name="header-actions" />
     </template>
 

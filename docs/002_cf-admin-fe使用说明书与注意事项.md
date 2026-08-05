@@ -244,8 +244,9 @@ const path = resolveAdminLoginRedirect(route.query.redirect, {
 复制 `recipes/AdminLayout.vue`：
 
 - `AdminShell` + `useAdminSidebar`（默认 `max-width: 1023px` 汉堡）  
-- **菜单数据、标题、用户区插槽** 全是产品的  
-- 退出：清会话 + toast + 跳转登录  
+- **菜单数据、标题** 是产品的；**用户信息默认在顶栏右上**（`userName` / `userAvatar` + 退出），侧栏底不再默认占位——菜单多时更省高、也更符合后台习惯  
+- 可选 `#header-actions`（语言等）在用户信息左侧；若必须把自定义块放回侧栏底，用 `#sidebar-footer`（有插槽才渲染）  
+- 退出：清会话 + toast + 跳转登录（`showLogout` / `showUser` 可关）  
 
 登录页：用 `AdminLoginShell` 包住 **产品表单**（密码 / OTP / OAuth 按钮都是产品的）。
 
@@ -795,5 +796,6 @@ R5 观察项（number offset helper、silent copy 选项、cursor helper、batch
 | 2026-08-05 | §5.8 **cf-shop 接线对照**；lottery 四页 string offset 接 `buildAdminOffsetParams`；shop 四类服务端 batch 接 `checkAdminBatchLimit({ limit: 200 })` |
 | 2026-08-05 | **P1–P3 文档收口（无 API）**：README/recipes/001/002 对称 string vs number offset、batch limit 跟后端 max、MetadataDetail 新页优先、R5 观察期 |
 | 2026-08-05 | **§10 封版与部署注意**；三端验证全绿后的冻结摘要 |
+| 2026-08-05 | **AdminShell 用户区上移顶栏右上**（省侧栏高度；`#sidebar-footer` 可选；窄屏可藏用户名） |
 
 **维护约定：** API 变更时同步改本文件、根 README 公开 API 节、`recipes/README.md` 与 `tests/public-api.test.ts`。说明书只描述已实现行为；示例代码须与 `src/` 签名一致。
