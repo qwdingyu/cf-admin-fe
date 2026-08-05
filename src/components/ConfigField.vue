@@ -86,12 +86,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type {
   AdminSystemConfigFieldDefinition,
   ConfigFieldStatus,
 } from '../types/system-config'
 import { formatCents, parseYuanToCents } from '../utils/currency-cents'
+import { tKit } from '../utils/i18n'
 
 const props = defineProps<{
   item: AdminSystemConfigFieldDefinition
@@ -107,24 +108,9 @@ const emit = defineEmits<{
 
 const localError = ref('')
 
-/**
- * 可选 i18n：宿主可注入 vue-i18n 全局 `$t` / `$te`。
- * 切勿把后端自由文本作为 defaultMessage 传入（裸 `@` / `{}` 会导致解析失败）。
- */
+/** 可选 i18n：统一走 tKit（无 vue-i18n 时用中文 fallback） */
 function tSafe(key: string, fallback: string, params?: Record<string, unknown>): string {
-  const proxy = getCurrentInstance()?.proxy as
-    | { $t?: (k: string, p?: Record<string, unknown>) => string; $te?: (k: string) => boolean }
-    | undefined
-  try {
-    if (proxy?.$te && !proxy.$te(key)) return fallback
-    if (typeof proxy?.$t === 'function') {
-      const out = params ? proxy.$t(key, params) : proxy.$t(key)
-      if (typeof out === 'string' && out !== key) return out
-    }
-  } catch {
-    /* 无 i18n */
-  }
-  return fallback
+  return tKit(key, fallback, params)
 }
 
 function translateConfigText(

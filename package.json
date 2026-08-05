@@ -1,6 +1,6 @@
 {
   "name": "@usethink/cf-admin-fe",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "Vue 3 frontend admin kit for CF product family — composables, shell, ConfigField, list loader, login chrome, request/token/raw factories, error/batch helpers, system-config engine, nav helpers, i18n seeds, recipes (FE only; not cf-core)",
   "type": "module",
   "private": false,
@@ -70,6 +70,8 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.4.11",
+    "happy-dom": "^20.11.1",
     "typescript": "^5.7.2",
     "vite": "^6.0.0",
     "vitest": "^3.0.0",
@@ -82,7 +84,10 @@
     "test:watch": "vitest",
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "prepack": "npm run build",
-    "clean": "node scripts/clean-dist.mjs"
+    "clean": "node scripts/clean-dist.mjs",
+    "size-report": "node scripts/size-report.mjs",
+    "size-report:write": "node scripts/size-report.mjs --write",
+    "size-report:check": "node scripts/size-report.mjs --check"
   },
   "keywords": [
     "admin",

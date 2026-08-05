@@ -10,7 +10,8 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'node',
+    // 统一 happy-dom：纯 utils 测在 DOM 环境同样可跑；SFC 契约测需要 DOM
+    environment: 'happy-dom',
     include: ['tests/**/*.test.ts'],
   },
 })

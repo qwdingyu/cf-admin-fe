@@ -1,0 +1,74 @@
+{
+  "generatedAt": "2026-08-05T10:04:55.787Z",
+  "version": "0.2.8",
+  "css": [
+    {
+      "path": "src/styles/tokens.css",
+      "bytes": 2990,
+      "gzip": 972
+    },
+    {
+      "path": "src/styles/admin-primitives.css",
+      "bytes": 48416,
+      "gzip": 10865
+    },
+    {
+      "path": "src/styles/login-primitives.css",
+      "bytes": 3284,
+      "gzip": 933
+    },
+    {
+      "path": "src/styles/index.css",
+      "bytes": 133,
+      "gzip": 104
+    }
+  ],
+  "cssTotal": {
+    "bytes": 54823,
+    "gzip": 12874
+  },
+  "trees": [
+    {
+      "id": "composables",
+      "dir": "src/composables",
+      "files": 13,
+      "bytes": 39538
+    },
+    {
+      "id": "components",
+      "dir": "src/components",
+      "files": 9,
+      "bytes": 44318
+    },
+    {
+      "id": "utils",
+      "dir": "src/utils",
+      "files": 14,
+      "bytes": 28481
+    },
+    {
+      "id": "i18n",
+      "dir": "src/i18n",
+      "files": 2,
+      "bytes": 9754
+    },
+    {
+      "id": "types",
+      "dir": "src/types",
+      "files": 2,
+      "bytes": 1353
+    },
+    {
+      "id": "styles",
+      "dir": "src/styles",
+      "files": 4,
+      "bytes": 54823
+    }
+  ],
+  "sourceFiles": 44,
+  "sourceBytes": 178267,
+  "runtimeDependencies": [],
+  "peerDependencies": [
+    "vue"
+  ]
+}

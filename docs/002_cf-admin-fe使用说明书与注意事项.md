@@ -1,6 +1,6 @@
 # @usethink/cf-admin-fe 使用说明书与注意事项
 
-> **版本：** 0.2.7（以 `package.json` 为准）  
+> **版本：** 0.2.8（以 `package.json` 为准）  
 > **读者：** 新建 CF 管理端前端、或把既有 admin 接到本套件的开发者  
 > **原则：** 只写仓库里真实存在的 API 与约束；不发明业务能力。  
 > **配套：** 根 [`README.md`](../README.md)（API 面速查）· [`recipes/README.md`](../recipes/README.md)（复制清单）· [`docs/001_…差距分析`](./001_cf-admin-fe提取差距分析报告_2026-08-05.md)（提取决策背景）· [`docs/003_…极致化取舍`](./003_cf-admin-fe极致化方案与取舍_2026-08-05.md)（路线图与做/不做裁决，非 API 说明书）
@@ -800,5 +800,6 @@ R5 观察项（number offset helper、silent copy 选项、cursor helper、batch
 | 2026-08-05 | **AdminShell 用户区上移顶栏右上**（省侧栏高度；`#sidebar-footer` 可选；窄屏可藏用户名） |
 | 2026-08-05 | **0.2.7** `.table-wrap` 去掉 `scrollbar-gutter: stable`，消除全站表格右侧缺口 |
 | 2026-08-05 | 配套链增加 [`003` 极致化方案与取舍](./003_cf-admin-fe极致化方案与取舍_2026-08-05.md)；§10.4 指向 003 作路线图（非 API） |
+| 2026-08-05 | **0.2.8** P0：`resolveAdminT`/`tKit`、SFC 契约测、`size-report`；版本锚点同步 |
 
 **维护约定：** API 变更时同步改本文件、根 README 公开 API 节、`recipes/README.md` 与 `tests/public-api.test.ts`。说明书只描述已实现行为；示例代码须与 `src/` 签名一致。

@@ -83,8 +83,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance } from 'vue'
+import { computed } from 'vue'
 import { useAdminSidebar } from '../composables/useAdminSidebar'
+import { tKit } from '../utils/i18n'
 
 export type AdminShellMenuItem = {
   name: string
@@ -133,24 +134,11 @@ const emit = defineEmits<{
 
 const { isMobile, sidebarOpen, toggleSidebar, closeSidebar } = useAdminSidebar()
 
-function tFallback(key: string, fallback: string): string {
-  const proxy = getCurrentInstance()?.proxy as { $t?: (k: string) => string } | undefined
-  try {
-    if (typeof proxy?.$t === 'function') {
-      const out = proxy.$t(key)
-      if (typeof out === 'string' && out !== key) return out
-    }
-  } catch {
-    /* 无 i18n */
-  }
-  return fallback
-}
-
 const resolvedLogoutLabel = computed(
-  () => props.logoutLabel || tFallback('adminLayout.logout', '退出'),
+  () => props.logoutLabel || tKit('adminLayout.logout', '退出'),
 )
 const resolvedToggleLabel = computed(
-  () => props.toggleSidebarLabel || tFallback('adminLayout.toggleSidebar', '菜单'),
+  () => props.toggleSidebarLabel || tKit('adminLayout.toggleSidebar', '菜单'),
 )
 
 const resolvedTitle = computed(() => {

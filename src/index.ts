@@ -130,7 +130,11 @@ export {
   formatMetadata,
   buildAdminOffsetParams,
   applyAdminOffsetParams,
+  resolveAdminT,
+  tKit,
 } from './utils'
+
+export type { AdminI18nProxy } from './utils'
 
 export {
   normalizeOtpDigits,

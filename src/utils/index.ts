@@ -79,3 +79,9 @@ export {
   applyAdminOffsetParams,
   type AdminOffsetParams,
 } from './admin-query'
+
+export {
+  resolveAdminT,
+  tKit,
+  type AdminI18nProxy,
+} from './i18n'

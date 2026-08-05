@@ -58,6 +58,8 @@ describe('cf-admin-fe 公共 API 表面', () => {
     expect(typeof root.formatMetadata).toBe('function')
     expect(typeof root.buildAdminOffsetParams).toBe('function')
     expect(typeof root.applyAdminOffsetParams).toBe('function')
+    expect(typeof root.resolveAdminT).toBe('function')
+    expect(typeof root.tKit).toBe('function')
   })
 
   it('以 Vue define 对象导出外壳组件', async () => {
