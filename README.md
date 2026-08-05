@@ -263,11 +263,14 @@ import '@usethink/cf-admin-fe/styles/login-primitives.css'  // .admin-login / .l
 
 ```bash
 npm install
+npm run pre-release   # type-check → test → size-report:check + 消费方 bump 提示（不 publish）
+# 或分步：
 npm test
 npm run type-check
-npm run clean    # 清空 dist/，避免过期声明混入
-npm run build    # clean + 仅生成 composables/utils/types 的 .d.ts
-npm pack         # 触发 prepack→build；入口仍以 src/ 为准
+npm run size-report   # CSS/源码规模；:check 相对 baseline 门禁
+npm run clean         # 清空 dist/，避免过期声明混入
+npm run build         # clean + 仅生成 composables/utils/types 的 .d.ts
+npm pack              # 触发 prepack→build；入口仍以 src/ 为准
 ```
 
 **封包注意：**
@@ -289,6 +292,7 @@ npm pack         # 触发 prepack→build；入口仍以 src/ 为准
 - **0.2.6 文档收口（无 API 变更）** — README/recipes/001/002 对齐：string vs number offset、batch `limit` 须跟后端 max、shop §5.8 接线对照、MetadataDetail「新页优先」
 - **0.2.7** — `.table-wrap` 去掉 `scrollbar-gutter: stable`，消除无溢出时表格右侧缺口
 - **0.2.8** — `resolveAdminT` / `tKit`；AdminShell / ConfigField / AdminMetadataDetail 契约测；`npm run size-report`（CSS/源码规模 + runtime dep 门禁）
+- **0.2.8 中端（无 API）** — `npm run pre-release`；001 R5 number offset 审计（维持不增 helper，推荐 `offset.value`）；recipes「最小可跑通」清单
 
 ## 许可证
 

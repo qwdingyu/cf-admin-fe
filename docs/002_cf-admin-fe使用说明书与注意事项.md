@@ -283,15 +283,17 @@ applyAdminOffsetParams(
 
 非法页码 → 1；非法 limit → `fallbackLimit` 或 20。
 
-**number body 列表（shop 常见）手写即可：**
+**number body 列表（shop / 部分 lottery 抽奖列表）— 推荐用 pagination 自带 offset：**
 
 ```ts
-await listApi({
-  ...filters,
-  limit: limit.value,
-  offset: (page.value - 1) * limit.value, // number
-})
+const { page, limit, offset, setTotal } = useTablePagination()
+// 推荐（与手写公式等价，少一处算术）：
+await listApi({ limit: limit.value, offset: offset.value })
+// 等价手写：
+// await listApi({ limit: limit.value, offset: (page.value - 1) * limit.value })
 ```
+
+历史页面常见手写 `(page-1)*limit` 亦可，**不必**为对齐而改。**不要**为此新增 kit number helper（001 R5 审计）。
 
 **`runLoad` 推荐形态（string query）：**
 
@@ -661,7 +663,7 @@ Vite 需 `dedupe: ['vue']`，避免套件与应用两份 Vue（peer 类型/运�
 | 复制 | 多数路径 `copyWithToast`；lottery 开启/创建等有意 silent/success-fallback | 见 §5.2 |
 | CSV | `downloadCsv` / `safeCsvCell` reexport | |
 | 系统配置 | `ConfigField` + 产品 `system-config-sections` | 字段文案在产品 i18n |
-| **offset 查询** | **多为 number body**：`limit`/`offset` 数字手写在 `AdminBalance` / `AdminRecharges` / `AdminVouchers` 等 filter 类型 | **不要**强行换成 `buildAdminOffsetParams`（它产出 **string**，给 URLSearchParams） |
+| **offset 查询** | **多为 number body**：`limit`/`offset` 数字；推荐 `offset: offset.value`（`useTablePagination` 已算好），或手写 `(page-1)*limit`（与 offset 等价） | **不要**强行换成 `buildAdminOffsetParams`（它产出 **string**，给 URLSearchParams）；R5 审计结论见 001 |
 | **string limit/offset** | shop 几乎无 1-based 页码 → string query 列表 | **对照面在 cf-lottery**：平台审计 / 租户 / webhook / 兑换码已用 `buildAdminOffsetParams` |
 | **批量上限** | 服务端 batch：`Orders` 批量删、`Cards` 状态/删、`EmailLogs` 删、`Logs` 删 → `checkAdminBatchLimit(..., { limit: 200 })` | 后端 `z.array(...).max(200)`；**禁止**默认 20 误伤产品 |
 | 批量 UX | 逐条 `runSequential` + `resolveBatchToastType`；服务端汇总路径直接 toast | Coupons/Products 等逐条路径可按需再加 limit（产品策略） |
@@ -671,7 +673,7 @@ Vite 需 `dedupe: ['vue']`，避免套件与应用两份 Vue（peer 类型/运�
 
 1. 升 `@usethink/cf-admin-fe` 后跑产品 `vue-tsc` + 相关 contract 测试。  
 2. 新增 **URLSearchParams + limit/offset 字符串** 列表 → 用 `buildAdminOffsetParams(page, limit)` 或 `applyAdminOffsetParams`。  
-3. 新增 **number** filter offset 列表 → 继续手写 `(page-1)*limit` 数字；若 ≥2 产品同形再考虑 kit number helper。  
+3. 新增 **number** filter offset 列表 → 优先 `offset: offset.value`（或等价手写 `(page-1)*limit`）；**不**新增 kit number helper（001 R5 审计 2026-08-05：维持不增 API）。  
 4. 新增服务端 `max(N)` 批量 API → `checkAdminBatchLimit(ids, { limit: N, unit })`，N 跟后端一致。  
 5. 不要为了「对齐文档示例」把 number body 改成 string query。
 
@@ -688,7 +690,7 @@ Vite 需 `dedupe: ['vue']`，避免套件与应用两份 Vue（peer 类型/运�
 - [ ] 路由：`decideAdminRouteAccess` + 登录页 `resolveAdminLoginRedirect`  
 - [ ] `AdminShell` 布局 + 产品菜单  
 - [ ] 登录 UI 包在 `AdminLoginShell`  
-- [ ] 第一页列表：`useAdminListLoader` + `useTablePagination` + **按契约选分页**：string query → `buildAdminOffsetParams`；number body → 手写数字 offset（见 §5.8）  
+- [ ] 第一页列表：`useAdminListLoader` + `useTablePagination` + **按契约选分页**：string query → `buildAdminOffsetParams`；number body → `offset.value` 或等价手写（见 §5.8 / 001 R5）  
 - [ ] 多选页：`useTableSelection` + `checkAdminBatchLimit`（**`limit` 对齐后端 max**，默认 20 仅 auth 风格）+ batch toast  
 - [ ] 复制：`copyWithToast`；特殊降级才 `writeClipboardText`  
 - [ ] 错误：`toErrorMessage`  
@@ -746,7 +748,7 @@ cf-admin-fe/
 - 权限指令 / RBAC 组件  
 - 图表、富文本、表单 schema 引擎  
 - 与后端共享的 RPC/SDK  
-- **number** 版 `buildAdminOffsetParams`（观察期，见 001 **R5** / §5.8 升级清单第 3 条）  
+- **number** 版 `buildAdminOffsetParams`（**R5 审计后默认不增**；见 001 R5 笔记 / §5.8 升级清单第 3 条）  
 - 强迫旧审计页迁 `AdminMetadataDetail`（组件留给**新页**）
 
 若新产品需要上述能力：在产品内选型；当 **≥2 个 CF 管理端** 出现可复用的同一薄封装时，再提案进入 `cf-admin-fe`。
@@ -767,10 +769,17 @@ cf-admin-fe/
 ### 10.2 封版前自检（kit）
 
 ```bash
-npm test              # 预期全绿（约 122）
+# 推荐一键（003 中端）：type-check → test → size-report:check + 打印消费方 bump 提示
+npm run pre-release
+
+# 或分步：
 npm run type-check
+npm test              # 0.2.8：31 文件 / 149 用例量级（以本地输出为准）
+npm run size-report:check
 npm run build         # 生成 dist 声明；可选 npm pack 干跑
 ```
+
+`pre-release` **不会**改 version、publish 或改三仓依赖；通过后人工 bump / 发版。
 
 ### 10.3 三端接线冻结摘要（部署对照）
 
@@ -801,5 +810,6 @@ R5 观察项（number offset helper、silent copy 选项、cursor helper、batch
 | 2026-08-05 | **0.2.7** `.table-wrap` 去掉 `scrollbar-gutter: stable`，消除全站表格右侧缺口 |
 | 2026-08-05 | 配套链增加 [`003` 极致化方案与取舍](./003_cf-admin-fe极致化方案与取舍_2026-08-05.md)；§10.4 指向 003 作路线图（非 API） |
 | 2026-08-05 | **0.2.8** P0：`resolveAdminT`/`tKit`、SFC 契约测、`size-report`；版本锚点同步 |
+| 2026-08-05 | **中端（无 API）**：`npm run pre-release`；001 R5 number offset 审计笔记（维持不增 API；推荐 `offset.value`）；recipes 最小接入清单补强 |
 
 **维护约定：** API 变更时同步改本文件、根 README 公开 API 节、`recipes/README.md` 与 `tests/public-api.test.ts`。说明书只描述已实现行为；示例代码须与 `src/` 签名一致。

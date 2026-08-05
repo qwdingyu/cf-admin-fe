@@ -5,6 +5,27 @@
 **完整用法、注意事项、能力榨干清单：** 见 [`docs/002_cf-admin-fe使用说明书与注意事项.md`](../docs/002_cf-admin-fe使用说明书与注意事项.md)。  
 **套件下一步该做什么 / 明确不做：** 见 [`docs/003_cf-admin-fe极致化方案与取舍_2026-08-05.md`](../docs/003_cf-admin-fe极致化方案与取舍_2026-08-05.md)（路线图，非本 recipes 步骤替代）。
 
+## 最小可跑通（核对清单，非脚手架）
+
+目标：**壳 + 会话 + 请求 + 一页列表** 能 type-check / 手工点通。  
+**不是** `create-cf-admin`，**不是**可运行 monorepo example（003 仍冻结脚手架；有余力再加 `examples/minimal`）。
+
+| # | 必做 | 验收 |
+|---|------|------|
+| M1 | 安装 `@usethink/cf-admin-fe` + peer `vue`（可选 `vue-i18n`） | `package.json` 有依赖 |
+| M2 | `import '@usethink/cf-admin-fe/styles'`（或 tokens + primitives） | 管理端有基础 token / 表格样式 |
+| M3 | 根布局挂载 **一次** `ToastContainer` | 任意页 `showToast` 可见 |
+| M4 | 选 **一种** 会话：Bearer → `useAdminAuth.shop` + `useAdminRequest`；Cookie → `.cookie` 两件套 | 登录后请求带 token 或 `credentials: 'include'` |
+| M5 | `mergeAdminKitMessages`（见 `i18n-merge.snippet.ts`） | 无 vue-i18n 时组件仍靠 tKit fallback；有 i18n 时壳文案不露 key |
+| M6 | `AdminLayout.vue` + 产品菜单 + `decideAdminRouteAccess` | 未登录进 admin → 登录页；登录后进壳 |
+| M7 | 登录页：`AdminLoginShell` + 产品表单 + `resolveAdminLoginRedirect` | `?redirect=` 回跳安全 |
+| M8 | **一页**列表：`list-page.snippet.ts` 骨架；**先**确认 string query vs number body | string → `buildAdminOffsetParams`；number → `offset.value`（或等价手写） |
+| M9 | 产品 `vue-tsc` / type-check | 无类型红 |
+
+可选（第二页再加）：`useTableSelection` + `checkAdminBatchLimit`（**limit 对齐后端 max**）、`copyWithToast`、`ConfigField`、`AdminMetadataDetail`（**新**审计详情优先）。
+
+完整逐步说明仍以 [`docs/002`](../docs/002_cf-admin-fe使用说明书与注意事项.md) 为准；上表只防「漏一步导致假接入」。
+
 ## 推荐复制顺序
 
 | 步骤 | Recipe | 产品路径（示例） |
@@ -20,7 +41,7 @@
 | 7 | 样式 | `import '@usethink/cf-admin-fe/styles'` **或** `@import` 基础样式（+ 登录 CSS） |
 | 8 | 应用外壳 | 在应用根节点挂载一次 `ToastContainer` |
 | 9 | 登录 | 用 `AdminLoginShell` 包裹**产品**表单；用 `resolveAdminLoginRedirect` 处理 `?redirect=` |
-| 10 | 列表页 | 见 `list-page.snippet.ts`：`useAdminListLoader` + 分页/多选 + `toErrorMessage` / `copyWithToast`；**先确认**后端是 string query 还是 number body offset |
+| 10 | 列表页 | 见 `list-page.snippet.ts`：`useAdminListLoader` + 分页/多选 + `toErrorMessage` / `copyWithToast`；**先确认**后端是 string query 还是 number body offset（number 推荐 `offset.value`） |
 
 ### 两种一等会话模型
 
@@ -95,7 +116,7 @@ if (!limitCheck.ok) {
 | 形态 | 工具 | 参考产品 |
 |---|---|---|
 | `URLSearchParams` / query：`limit`、`offset` 为 **字符串** | `buildAdminOffsetParams(page, limit)` 或 `applyAdminOffsetParams` | cf-lottery 平台审计、租户、webhook、兑换码 |
-| 类型化 filter / body：`limit`、`offset` 为 **数字** | **手写** `(page - 1) * limit`；**不要**套 string helper | cf-shop 余额 / 充值 / 代金券等 |
+| 类型化 filter / body：`limit`、`offset` 为 **数字** | **`offset.value`**（`useTablePagination`）或等价手写 `(page - 1) * limit`；**不要**套 string helper；**不**抽 number helper（001 R5） | cf-auth 多用 `offset`；cf-shop 余额/充值/代金券等多手写；lottery 抽奖列表 1 处手写 |
 | Cursor | 产品自管 | shop 部分订单/日志 |
 
 `buildAdminOffsetParams` 的返回值是 `{ limit: string; offset: string }`，塞进需要 `number` 的 TypeScript filter 会类型错误或静默把数字变成字符串——属于误用，不是「再抽一个兼容层就能糊弄过去」。

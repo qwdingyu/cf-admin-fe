@@ -19,10 +19,13 @@
  *    参考：cf-lottery 平台审计 / 租户 / webhook / 兑换码
  *
  * B) 类型化 filter / JSON body：limit、offset 为 number
- *    手写即可，例如：
+ *    推荐用 useTablePagination 自带 offset（与手写公式等价）：
+ *      { limit: limit.value, offset: offset.value }
+ *    等价手写：
  *      { limit: limit.value, offset: (page.value - 1) * limit.value }
- *    参考：cf-shop AdminBalance / Recharges / Vouchers
- *    禁止把 B 强行改成 A 只为「用上 helper」。number helper 观察期：≥2 产品同形再提案。
+ *    参考：cf-auth（offset.value）；cf-shop Balance/Recharges/Vouchers（多手写）；lottery 抽奖列表 1 处手写
+ *    禁止把 B 强行改成 A 只为「用上 helper」。
+ *    number helper：**R5 审计后默认不增 API**（见 docs/001 R5）；1 行公式 / offset 已够。
  *
  * 真实 API 签名（务必与 src/utils/admin-query.ts 一致）：
  *   buildAdminOffsetParams(page: number, limit: number, options?)
@@ -63,7 +66,9 @@ const {
 const { loading, loadError, runLoad } = useAdminListLoader()
 
 // 示例：产品侧 admin 请求（Bearer 或 cookie 由 useAdminRequest recipe 决定）
-declare function listDomainItems(params: Record<string, string>): Promise<{ items: Row[]; total: number }>
+declare function listDomainItems(
+  params: Record<string, string> | { limit: number; offset: number; status?: string },
+): Promise<{ items: Row[]; total: number }>
 declare function batchDisable(ids: string[]): Promise<{ success: number; failed: number }>
 declare function showToast(message: string, type?: 'success' | 'error' | 'info'): void
 declare function t(key: string, params?: Record<string, unknown>): string
@@ -71,7 +76,7 @@ declare function t(key: string, params?: Record<string, unknown>): string
 async function loadData() {
   await runLoad(
     async (ctx) => {
-      // ── 形态 A：string query（本示例）──
+      // ── 形态 A：string query（本示例主路径）──
       // 位置参数：page（1-based）、limit（每页条数）→ 字符串 limit/offset
       const params = buildAdminOffsetParams(page.value, limit.value)
       // 若已有 URLSearchParams（含业务筛选），再写入 limit/offset：
@@ -80,10 +85,11 @@ async function loadData() {
       const res = await listDomainItems(params)
 
       // ── 形态 B：number body / 类型化 filter（勿用 buildAdminOffsetParams）──
+      // 推荐：
       // const res = await listDomainItems({
       //   status: filter.status,
       //   limit: limit.value,
-      //   offset: (page.value - 1) * limit.value,
+      //   offset: offset.value, // === (page - 1) * limit
       // })
 
       if (ctx.isStale()) return
@@ -134,6 +140,7 @@ async function runBatchDisable() {
   }
 }
 
+// 形态 B 会用到 offset；形态 A 主路径下保留引用避免 snippet 被 tree-shake 误导
 void offset
 void applyAdminOffsetParams
 void total

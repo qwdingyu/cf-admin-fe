@@ -87,7 +87,8 @@
     "clean": "node scripts/clean-dist.mjs",
     "size-report": "node scripts/size-report.mjs",
     "size-report:write": "node scripts/size-report.mjs --write",
-    "size-report:check": "node scripts/size-report.mjs --check"
+    "size-report:check": "node scripts/size-report.mjs --check",
+    "pre-release": "node scripts/pre-release.mjs"
   },
   "keywords": [
     "admin",
