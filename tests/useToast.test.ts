@@ -1,10 +1,10 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
 import { MAX_TOASTS, useToast } from '@usethink/cf-admin-fe'
 
-describe('useToast (kit export)', () => {
+describe('useToast（kit 导出）', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    // clear module-level toast queue between tests
+    // 清除测试之间的模块级 toast 队列
     const { toasts } = useToast()
     toasts.value = []
   })
@@ -13,7 +13,7 @@ describe('useToast (kit export)', () => {
     vi.useRealTimers()
   })
 
-  it('pushes toast items and auto-removes after duration', () => {
+  it('添加 toast 并在超时后自动移除', () => {
     const { toasts, showToast } = useToast()
     showToast('hello', 'success', 1000)
     expect(toasts.value).toHaveLength(1)
@@ -24,7 +24,7 @@ describe('useToast (kit export)', () => {
     expect(toasts.value).toHaveLength(0)
   })
 
-  it('caps stacked toasts at MAX_TOASTS', () => {
+  it('堆叠 toast 数量上限为 MAX_TOASTS', () => {
     const { toasts, showToast } = useToast()
     for (let i = 0; i < MAX_TOASTS + 2; i++) {
       showToast(`m${i}`, 'info', 60_000)

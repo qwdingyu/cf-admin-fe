@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const pkgRoot = resolve(here, '..')
 
-describe('cf-admin-fe public API surface', () => {
-  it('exports required composables from package root', () => {
+describe('cf-admin-fe 公共 API 表面', () => {
+  it('从包根目录导出所需的组合式函数', () => {
     expect(typeof root.useTablePagination).toBe('function')
     expect(typeof root.useTableSelection).toBe('function')
     expect(typeof root.useConfirmDialog).toBe('function')
@@ -16,6 +16,9 @@ describe('cf-admin-fe public API surface', () => {
     expect(typeof root.useAdminBatchOperation).toBe('function')
     expect(typeof root.writeClipboardText).toBe('function')
     expect(typeof root.createAdminTokenSession).toBe('function')
+    expect(typeof root.createAdminFlagSession).toBe('function')
+    expect(typeof root.readAdminFlagFromStorage).toBe('function')
+    expect(typeof root.writeAdminFlagToStorage).toBe('function')
     expect(typeof root.createAdminRequest).toBe('function')
     expect(typeof root.createAdminRequestRaw).toBe('function')
     expect(typeof root.useAdminSidebar).toBe('function')
@@ -28,7 +31,7 @@ describe('cf-admin-fe public API surface', () => {
     expect(root.DEFAULT_ADMIN_TOKEN_TTL_MS).toBe(8 * 60 * 60 * 1000)
   })
 
-  it('exports pure utils from package root', () => {
+  it('从包根目录导出纯工具函数', () => {
     expect(typeof root.formatDate).toBe('function')
     expect(typeof root.toDateTimeLocalValue).toBe('function')
     expect(typeof root.downloadCsv).toBe('function')
@@ -44,9 +47,15 @@ describe('cf-admin-fe public API surface', () => {
     expect(typeof root.normalizeOtpDigits).toBe('function')
     expect(typeof root.isOtpComplete).toBe('function')
     expect(root.OTP_CODE_LENGTH).toBe(6)
+    expect(typeof root.toErrorMessage).toBe('function')
+    expect(typeof root.buildBatchToast).toBe('function')
+    expect(typeof root.resolveBatchToastType).toBe('function')
+    expect(typeof root.checkAdminBatchLimit).toBe('function')
+    expect(typeof root.formatDefaultBatchMixedMessage).toBe('function')
+    expect(root.DEFAULT_ADMIN_BATCH_LIMIT).toBe(20)
   })
 
-  it('exports shell components as Vue define objects', async () => {
+  it('以 Vue define 对象导出外壳组件', async () => {
     const components = await import('../src/components/index')
 
     expect(components.AdminPagination).toBeTruthy()
@@ -59,7 +68,7 @@ describe('cf-admin-fe public API surface', () => {
     expect(typeof components.AdminPagination).toBe('object')
   })
 
-  it('ships importable CSS entry with tokens and primitives', () => {
+  it('提供可导入的 CSS 入口（含 tokens 与 primitives）', () => {
     const css = readFileSync(resolve(pkgRoot, 'src/styles/index.css'), 'utf8')
     expect(css).toContain("tokens.css")
     expect(css).toContain("admin-primitives.css")
@@ -77,7 +86,7 @@ describe('cf-admin-fe public API surface', () => {
     expect(loginCss).toContain('.login-card')
   })
 
-  it('declares utils, i18n, recipes and deep component exports in package.json', () => {
+  it('在 package.json 中声明 utils、i18n、recipes 及组件深层导出', () => {
     const pkg = JSON.parse(readFileSync(resolve(pkgRoot, 'package.json'), 'utf8'))
     expect(pkg.exports['./utils']).toBeTruthy()
     expect(pkg.exports['./types']).toBeTruthy()

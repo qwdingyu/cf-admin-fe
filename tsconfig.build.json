@@ -10,6 +10,8 @@
   },
   "include": [
     "src/composables/**/*.ts",
+    "src/utils/**/*.ts",
+    "src/types/**/*.ts",
     "src/env.d.ts"
   ],
   "exclude": ["src/**/*.vue", "tests/**", "src/index.ts", "src/components/**"]

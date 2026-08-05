@@ -1,3 +1,4 @@
 /* @usethink/cf-admin-fe styles entry */
 @import './tokens.css';
 @import './admin-primitives.css';
+@import './login-primitives.css';

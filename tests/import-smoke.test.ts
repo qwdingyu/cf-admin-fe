@@ -15,8 +15,8 @@ import {
 } from '@usethink/cf-admin-fe'
 import { ref } from 'vue'
 
-describe('import smoke (shipped entry)', () => {
-  it('runs composables from package entry', () => {
+describe('导入冒烟测试（发布入口）', () => {
+  it('从包入口运行组合式函数', () => {
     const p = useTablePagination({ initialLimit: 10 })
     p.setTotal(25)
     expect(p.totalPages.value).toBe(3)
@@ -38,7 +38,7 @@ describe('import smoke (shipped entry)', () => {
     expect(typeof useAdminBatchOperation().runSequential).toBe('function')
   })
 
-  it('exposes components and CSS entry', () => {
+  it('暴露组件与 CSS 入口', () => {
     expect(AdminPagination).toBeTruthy()
     expect(AdminModal).toBeTruthy()
     expect(ConfirmDialog).toBeTruthy()

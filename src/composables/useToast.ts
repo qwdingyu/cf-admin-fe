@@ -7,7 +7,7 @@ export type ToastItem = { id: number; message: string; type: ToastType }
 const toasts = ref<ToastItem[]>([])
 let count = 0
 
-/** Max stacked toasts; older entries drop when exceeded (lottery hardening). */
+/** 最多叠加显示的 toast 数；超过后丢弃较早的条目（抽奖加固）。 */
 export const MAX_TOASTS = 5
 
 function showToast(message: string, type: ToastType = 'info', duration = 3000) {

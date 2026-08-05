@@ -1,104 +1,264 @@
 # @usethink/cf-admin-fe
 
-Vue 3 **admin foundation** for the Cloudflare product family (`cf-shop`, `cf-lottery`, future CF admin apps).
+面向 Cloudflare 产品家族（`cf-shop`、`cf-lottery`、`cf-auth` 以及未来的 CF 管理端应用）的 Vue 3 **管理端基础套件（admin foundation）**。
 
-This package is the **frontend** counterpart to backend `@usethink/cf-core`:
+**状态：** **0.2.6** — 基础套件 + cookie/flag 会话 + **错误/批处理纯函数助手**（已通过多消费方差距验证）。参见 `docs/001_…` 与 `recipes/README.md`。
 
-| Layer | Package | Contents |
+**核心目标：** 最大化共享 **管理端前端基础套件**，让 CF 产品快速搭建 — **不**通过克隆业务页面实现，也 **不** 强迫每个产品套用 shop 的 Bearer 模式。
+
+| 会话模型 | 套件 | 线上消费方 |
 |---|---|---|
-| Workers / infra | `@usethink/cf-core` | HTTP, crypto, media, secrets, … |
-| Admin UI kit | **`@usethink/cf-admin-fe`** | Composables, shell components, admin CSS tokens |
+| Bearer JWT + localStorage TTL | `createAdminTokenSession` | cf-shop, cf-lottery |
+| Cookie HTTP 会话 + 本地守卫标志 | `createAdminFlagSession` + `credentials: 'include'` + 可选 `onSuccess` | **cf-auth**（验证方，非克隆目标） |
 
+| 分层 | 包 | 内容 |
+|---|---|---|
+| Workers / 基础设施 | `@usethink/cf-core` | HTTP、crypto、media、secrets 等 |
+| 管理端 UI 套件 | **`@usethink/cf-admin-fe`** | 表格 UX、shell、ConfigField、request/token 工厂、导航助手、i18n 种子、recipes、CSS |
 
-## Why `cf-admin-fe` (not `cf-admin`)
+## 为什么叫 `cf-admin-fe`（而不是 `cf-admin`）
 
-This package is **frontend-only**. The `-fe` suffix makes that explicit next to backend `@usethink/cf-core`, so operators never confuse UI kit code with Worker/API infrastructure.
+**仅前端。** `-fe` 后缀使 UI 套件代码与 Worker/API 基础设施保持区分。
 
-**Not** a business mid-tier: no orders, lottery draws, RBAC pages, or payment UIs.
+**不是**业务中间层：不包含订单、抽奖、RBAC 产品页面或支付 UI。
 
-## Install
+## 边界（新增 API 前请先阅读）
+
+`cf-admin-fe` 是 **管理端基础套件**，不是通用 Vue 组件库，也不是 Element Plus。
+
+| 应做 | 不应做 |
+|---|---|
+| AdminPagination、AdminModal、ConfirmDialog、Toast、AdminShell、ConfigField | 日期选择器、级联、树、富文本、数据网格框架 |
+| 已被 **≥2 个线上消费方** 验证的纯函数助手（或经验证的第三条路径，如 cookie 认证） | “以后可能有用”的抽象 |
+| 轻量 request/session 工厂 + 列表加载器 + 导航助手 | 业务页面、OAuth 流程、抽奖 L3、商城结算 |
+
+**心智成本才是真正的成本。** 每次套件变更都必须让 cf-shop、cf-lottery、cf-auth 保持绿色（测试 + 类型检查）。有 3 个管理端时该成本可以摊销；只有 1 个管理端时就不值得。
+
+**提取气味的检验标准**
+
+- 好：两个产品已经复制粘贴了同样的 10 行 → 提取。
+- 坏：只有 cf-lottery 需要 → 留在产品内。
+- 坏：为了“一致性”而包装第三方日期选择器 → 在产品里用轻量专用库。
+
+## 安装
 
 ```bash
-# monorepo / sibling template (recommended during development)
+# monorepo / 兄弟模板（开发期推荐）
 npm install file:../cf-admin-fe
 
-# or once published
+# 或发布后
 npm install @usethink/cf-admin-fe
 ```
 
-Peer: `vue` ^3.4.
+Peer 依赖：`vue` ^3.4。可选 peer 依赖：`vue-i18n`（组件在存在时会调用 `$t`）。
 
-## Quick start (new admin app)
+---
+
+## 批量复制剧本（几分钟搭建新管理端）
+
+### 快速路径：复制 recipes
+
+包在 `recipes/` 下提供 **复制即用的起步代码**（monorepo 中也可通过 `@usethink/cf-admin-fe/recipes/*` import 路径阅读）：
+
+| Recipe | 用途 |
+|---|---|
+| `recipes/README.md` | 有序检查清单 |
+| `recipes/reexports/*` | 轻量 composable/组件/utils 再导出 |
+| `recipes/useAdminAuth.shop.ts` | 单键 Bearer 会话 |
+| `recipes/useAdminRequest.ts` | `createAdminRequest` + 401 处理器 |
+| `recipes/AdminLayout.vue` | `AdminShell` + 产品菜单 hooks |
+| `recipes/router-guard.snippet.ts` | `decideAdminRouteAccess` 守卫 |
+| `recipes/i18n-merge.snippet.ts` | `mergeAdminKitMessages` |
+| `recipes/main-styles.snippet.ts` | CSS 入口选项 |
+
+参考线上消费方：**cf-shop**（Bearer）、**cf-lottery**（Bearer + L3 胶水）、**cf-auth**（cookie + flag — 用于 **验证** 套件 cookie 路径，不要复制其 OAuth/业务页面）。
+
+### 1. 接入包 + 样式 + 全局 toast
 
 ```ts
 // main.ts
 import { createApp } from 'vue'
 import App from './App.vue'
-import '@usethink/cf-admin-fe/styles' // tokens + admin primitives
-
-createApp(App).mount('#app')
+import '@usethink/cf-admin-fe/styles' // or primitives-only via assets/admin.css
+createApp(App).use(router).use(i18n).mount('#app')
 ```
 
 ```vue
-<script setup lang="ts">
-import {
-  useTablePagination,
-  useTableSelection,
-  useConfirmDialog,
-  useToast,
-  useAdminBatchOperation,
-} from '@usethink/cf-admin-fe'
-import {
-  AdminPagination,
-  ConfirmDialog,
-  ToastContainer,
-  AdminModal,
-} from '@usethink/cf-admin-fe/components'
-</script>
+<!-- App.vue: mount once -->
+<ToastContainer />
 ```
 
-Products may keep thin re-exports under `@/composables/*` so existing views do not mass-rewrite.
+### 2. 导入清单（最大化复用套件——不要重新实现）
 
-## Public surface
+| 需求 | 从哪导入 | 备注 |
+|---|---|---|
+| 表格分页/每页条数 | `useTablePagination` | `/composables` |
+| 多选 + shift 连选 | `useTableSelection` | |
+| 确认 + 可选复选框 | `useConfirmDialog` + `ConfirmDialog` | |
+| Toast 队列 | `useToast` + `ToastContainer` | |
+| 顺序批量操作 | `useAdminBatchOperation` | |
+| 剪贴板 | `writeClipboardText` / `copyText` | |
+| 弹窗 / 分页外壳 | `AdminModal` / `AdminPagination` | |
+| 系统配置卡片 | `ConfigField` | 枚举 + 分单位金额的超集 |
+| 侧边栏外壳 | `AdminShell` + `useAdminSidebar` | 菜单数据留在产品中 |
+| Bearer token 会话 | `createAdminTokenSession` | 多 key / 伪装 = 产品侧 |
+| Cookie 本地守卫标志 | `createAdminFlagSession` | HTTP cookie 是产品侧；flag 属于套件 |
+| 管理端 `fetch` | `createAdminRequest` | `http-ok` \| `ok-envelope`；cookie：`credentials` + `onSuccess` |
+| **401 → 登录页** | `createAdminUnauthorizedHandler` | 只注入 `clearSession` |
+| **路由守卫** | `decideAdminRouteAccess` | 之后再加产品专属规则 |
+| **登录重定向** | `resolveAdminLoginRedirect` | 防开放重定向 |
+| **i18n 种子** | `mergeAdminKitMessages` | `/i18n` — 宿主覆盖优先 |
+| 日期 | `formatDate` 等 | `/utils` |
+| 异常转字符串 | `toErrorMessage` | toast / loader `onError` |
+| 批量 toast 色调 | `resolveBatchToastType` / `buildBatchToast` | 纯函数；产品保留 i18n 键 |
+| 批量数量上限守卫 | `checkAdminBatchLimit` | 默认最大 20 |
+| CSV 导出 | `downloadCsv`, `safeCsvCell` | 防公式注入 |
+| 遮罩滚动锁 | `lockBodyScroll` / `unlockBodyScroll` | 引用计数 |
+| 分 ↔ 元 | `formatCents`, `parseYuanToCents` | 多币种仍属产品侧 |
 
-### Composables (`@usethink/cf-admin-fe` or `/composables`)
+优先使用 **子路径** 导入（`/composables`、`/utils`、`/components/*.vue`、`/i18n`），避免 Vitest 解析根 SFC 桶文件。
 
-- `useTablePagination` — page/limit/total/offset
-- `useTableSelection` — multi-select + shift range
-- `useConfirmDialog` — confirm + optional checkboxes
-- `useToast` / `MAX_TOASTS` — global toast queue
-- `useAdminBatchOperation` — sequential batch with progress
-- `writeClipboardText` / `copyText` — clipboard helpers
+### 3. 最小产品胶水层（保持精简）
 
-### Components (`@usethink/cf-admin-fe/components`)
+```ts
+// useAdminAuth — shop-simple (see recipes/useAdminAuth.shop.ts)
+import { createAdminTokenSession } from '@usethink/cf-admin-fe/composables'
+const session = createAdminTokenSession({ storageKey: 'admin_token' })
+export const readAdminToken = () => session.readToken()
+export function useAdminAuth() {
+  return { token: session.token, isLoggedIn: session.isLoggedIn, setToken: session.setToken, clearToken: session.clearToken }
+}
+```
 
-- `AdminPagination`, `AdminModal`, `ConfirmDialog`, `ToastContainer`
+```ts
+// useAdminRequest — maximize kit factories
+import { createAdminRequest } from '@usethink/cf-admin-fe/composables'
+import { createAdminUnauthorizedHandler } from '@usethink/cf-admin-fe/utils'
+import { readAdminToken, useAdminAuth } from './useAdminAuth'
 
-Components use `$t(...)` for labels when `vue-i18n` is present; provide the usual keys (`pagination.*`, `confirm.*`, `adminModal.*`) in the host app.
+const onUnauthorized = createAdminUnauthorizedHandler({
+  clearSession: () => useAdminAuth().clearToken(),
+})
 
-### Styles
+export const adminRequest = createAdminRequest({
+  getToken: () => readAdminToken(),
+  resultMode: 'ok-envelope', // or 'http-ok' for shop-style bodies
+  errorField: 'message',
+  onUnauthorized,
+})
+```
+
+```ts
+// i18n — fill kit keys, keep product menus/brand copy
+import { mergeAdminKitMessages } from '@usethink/cf-admin-fe/i18n'
+messages: {
+  'zh-CN': mergeAdminKitMessages(zhHost, 'zh-CN'),
+  en: mergeAdminKitMessages(enHost, 'en'),
+}
+```
+
+```ts
+// router — shared gate first
+import { decideAdminRouteAccess } from '@usethink/cf-admin-fe/utils'
+const d = decideAdminRouteAccess({ hasToken: !!readAdminToken(), requiresAuth: to.meta.requiresAuth, requiresGuest: to.meta.requiresGuest, fullPath: to.fullPath })
+if (d.type === 'login') return { name: 'AdminLogin', query: { redirect: d.redirect }, replace: true }
+if (d.type === 'home') return { name: 'AdminDashboard', replace: true }
+// product-only: onboarding / platform role / …
+```
+
+产品可将路径别名（`@/composables/*`）保留为 **再导出**，这样视图无需大规模改写。
+
+### 4. 必须留在产品侧的内容（不要强行塞进套件）
+
+- 业务管理端**页面**（`views/admin/*`、抽奖 `views/platform/*` 页面主体）
+- 菜单项列表、页面标题、品牌名（传入 `AdminShell`）
+- 业务 API 模块（`api/admin.ts` 的**方法面** / 业务 DTO）— 只有传输层使用 `createAdminRequest`
+- 多租户伪装 / 平台角色键（抽奖 L3）；使用 `AdminShell` 上的 `#banner` / `#nav-extra` 插槽
+- Cookie-flag 管理端（cf-auth）— 认证模型不同；仍可使用分页/toast/弹窗/utils
+- 订单状态 / 多币种金额库（`@shared/money`、订单状态映射）
+- 抽奖列表 UX 启发式（`admin-list-ux`）
+- 产品错误类型（`AdminApiError`）与业务下载方法签名（围绕 `createAdminRequestRaw` 的 token 优先包装）
+- 套件原语之外的业务专属 CSS（伪装横幅、语言选择、平台导航强调色）
+
+### 5. i18n
+
+**推荐：** `mergeAdminKitMessages(host, locale)`，这样新产品永远不会遗漏套件键。
+
+宿主仍应提供产品菜单（`adminLayout.menu*`）与业务字符串。字段级配置文案：`adminConfig.fields.<key>.{label,description,effect}` — 缺失时 ConfigField 通过 `$te` 回退到后端文本。
+
+---
+
+## 公开面（Public surface）
+
+### 根 / composables
+
+- `useTablePagination`、`useTableSelection`、`useConfirmDialog`、`useToast`、`MAX_TOASTS`
+- `useAdminBatchOperation`、`writeClipboardText`、`copyText`
+- `createAdminTokenSession`、`useAdminTokenSession`、`parseStoredAdminToken`、`readAdminTokenFromStorage`、`DEFAULT_ADMIN_TOKEN_TTL_MS`
+- `createAdminRequest`、`createAdminRequestRaw`、`AdminRequestError`
+- `useAdminSidebar`
+- `useAdminListLoader` — 列表页的竞态安全 `loading` / `loadError` / 序列
+
+### Utils（`@usethink/cf-admin-fe/utils`）
+
+- 日期时间：`formatDate`、`toDateTimeLocalValue`、`dateTimeLocalToIso`、`isoToDateTimeLocal`、`formatIpFingerprint`
+- CSV：`downloadCsv`、`safeCsvCell`
+- 滚动：`lockBodyScroll`、`unlockBodyScroll`、`isBodyScrollLocked`
+- 金额最小单位：`normalizeCents`、`formatCents`、`parseYuanToCents`
+- 导航：`createAdminUnauthorizedHandler`、`decideAdminRouteAccess`、`resolveAdminLoginRedirect`
+- 错误：`toErrorMessage`
+- 批量 UX 纯函数：`buildBatchToast`、`resolveBatchToastType`、`formatBatchCountsMessage`、`formatDefaultBatchMixedMessage`、`hasBatchFailures`、`checkAdminBatchLimit`、`DEFAULT_ADMIN_BATCH_LIMIT`
+- 系统配置引擎（纯函数）：`groupDefinitionsByName`、`countSectionItems`、`buildActiveGroupedDefinitions`、`countAdvancedItems`、`resolveSystemConfigSectionId`、`getSystemConfigSection`、`listedSystemConfigGroups`、`auditSystemConfigSectionCoverage` — 分节 id 联合、分组列表、危险区、API 由产品侧负责
+
+### i18n（`@usethink/cf-admin-fe/i18n`）
+
+- `adminKitMessages`、`adminKitMessagesZhCN`、`adminKitMessagesEn`、`mergeAdminKitMessages`
+
+### 组件（`@usethink/cf-admin-fe/components`）
+
+- `AdminPagination`、`AdminModal`、`ConfirmDialog`、`ToastContainer`
+- `ConfigField`（boolean / 枚举多选 / integer / cents / sensitive / textarea）
+- `AdminShell`（响应式侧边栏 + header / nav-extra / banner 插槽）
+- `AdminLoginShell`（展示型登录卡片外壳；认证表单由产品侧实现）
+
+### 类型（`@usethink/cf-admin-fe/types`）
+
+- `AdminSystemConfigFieldDefinition` / 别名 `AdminSystemConfigDefinition`、`ConfigFieldStatus` 等
+
+### 样式
 
 ```ts
 import '@usethink/cf-admin-fe/styles'
-// or granular:
+// or:
 import '@usethink/cf-admin-fe/styles/tokens.css'
-import '@usethink/cf-admin-fe/styles/admin-primitives.css'
+import '@usethink/cf-admin-fe/styles/admin-primitives.css' // includes .lang-select
+import '@usethink/cf-admin-fe/styles/login-primitives.css'  // .admin-login / .login-card
 ```
 
-## What stays in the product
+### Recipes
 
-- Domain admin **pages** (`views/admin/*`)
-- Auth/session composables, API clients, ConfigField registries
-- Product-only CSS beyond the shared primitives
+参见 [`recipes/README.md`](./recipes/README.md)。
 
-## Develop
+## 开发
 
 ```bash
 npm install
 npm test
 npm run type-check
+npm run build
 ```
 
-## License
+## 版本记录
+
+- **0.1.x** — 表格/toast/弹窗/分页原语
+- **0.2.0** — 深度提取：ConfigField、AdminShell、token/request 工厂、日期时间/CSV/滚动/分位金额工具
+- **0.2.1** — 导航助手、i18n 合并种子、recipes
+- **0.2.2** — 系统配置纯函数引擎、`createAdminRequestRaw`、`AdminSystemConfigDefinition` 别名
+- **0.2.3** — `useAdminListLoader`、`AdminLoginShell` + login-primitives CSS、原语中的 `.lang-select`
+- **0.2.4** — OTP 助手、更深化的 recipes
+- **0.2.5** — `createAdminFlagSession`、request `onSuccess` / credentials、cookie recipes（cf-auth 验证）
+- **0.2.6** — `toErrorMessage`、批量 toast/数量上限纯函数助手；`createAdminRequestRaw` `onSuccess` 对齐
+
+## 许可证
 
 MIT

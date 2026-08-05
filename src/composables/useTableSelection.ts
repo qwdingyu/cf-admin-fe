@@ -5,8 +5,8 @@ export interface UseTableSelectionOptions<T> {
 }
 
 /**
- * Accepts Ref or ComputedRef of row lists (MaybeRef) so product views can pass
- * filtered computed tables without dual-package Ref assignability friction.
+ * 接受行列表的 Ref 或 ComputedRef（MaybeRef），使产品视图可以直接传入
+ * 过滤后的 computed 表格，避免双包 Ref 类型赋值的摩擦。
  */
 export function useTableSelection<T>(
   rows: MaybeRef<T[]>,

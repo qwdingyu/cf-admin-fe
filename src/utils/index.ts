@@ -48,3 +48,24 @@ export {
   isOtpComplete,
   OTP_CODE_LENGTH,
 } from './otp-input'
+
+export { toErrorMessage } from './error-message'
+
+export {
+  hasBatchFailures,
+  resolveBatchToastType,
+  formatBatchCountsMessage,
+  buildBatchToast,
+  formatDefaultBatchMixedMessage,
+  type AdminBatchCounts,
+  type AdminBatchToast,
+} from './batch-result'
+
+export {
+  DEFAULT_ADMIN_BATCH_LIMIT,
+  checkAdminBatchLimit,
+  type AdminBatchLimitOk,
+  type AdminBatchLimitExceeded,
+  type AdminBatchLimitCheck,
+  type CheckAdminBatchLimitOptions,
+} from './batch-limit'

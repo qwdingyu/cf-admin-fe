@@ -1,12 +1,13 @@
 {
   "name": "@usethink/cf-admin-fe",
-  "version": "0.1.1",
-  "description": "Vue 3 frontend admin kit for CF product family — composables, shell components, design tokens (FE only; not cf-core)",
+  "version": "0.2.6",
+  "description": "Vue 3 frontend admin kit for CF product family — composables, shell, ConfigField, list loader, login chrome, request/token/raw factories, error/batch helpers, system-config engine, nav helpers, i18n seeds, recipes (FE only; not cf-core)",
   "type": "module",
   "private": false,
   "files": [
     "src",
     "dist",
+    "recipes",
     "README.md"
   ],
   "main": "./src/index.ts",
@@ -26,14 +27,31 @@
       "types": "./src/components/index.ts",
       "import": "./src/components/index.ts"
     },
+    "./utils": {
+      "types": "./src/utils/index.ts",
+      "import": "./src/utils/index.ts"
+    },
+    "./types": {
+      "types": "./src/types/index.ts",
+      "import": "./src/types/index.ts"
+    },
+    "./i18n": {
+      "types": "./src/i18n/index.ts",
+      "import": "./src/i18n/index.ts"
+    },
     "./styles": "./src/styles/index.css",
     "./styles/tokens.css": "./src/styles/tokens.css",
     "./styles/admin-primitives.css": "./src/styles/admin-primitives.css",
+    "./styles/login-primitives.css": "./src/styles/login-primitives.css",
     "./package.json": "./package.json",
     "./components/AdminPagination.vue": "./src/components/AdminPagination.vue",
     "./components/AdminModal.vue": "./src/components/AdminModal.vue",
     "./components/ConfirmDialog.vue": "./src/components/ConfirmDialog.vue",
-    "./components/ToastContainer.vue": "./src/components/ToastContainer.vue"
+    "./components/ToastContainer.vue": "./src/components/ToastContainer.vue",
+    "./components/ConfigField.vue": "./src/components/ConfigField.vue",
+    "./components/AdminShell.vue": "./src/components/AdminShell.vue",
+    "./components/AdminLoginShell.vue": "./src/components/AdminLoginShell.vue",
+    "./recipes/*": "./recipes/*"
   },
   "sideEffects": [
     "**/*.css"
@@ -47,6 +65,7 @@
     }
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
     "@vitejs/plugin-vue": "^5.2.1",
     "typescript": "^5.7.2",
     "vite": "^6.0.0",
@@ -55,7 +74,7 @@
     "vue-tsc": "^2.1.10"
   },
   "scripts": {
-    "type-check": "tsc --noEmit && vue-tsc --noEmit -p tsconfig.json",
+    "type-check": "tsc --noEmit -p tsconfig.build.json && vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "tsc -p tsconfig.build.json"

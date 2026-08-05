@@ -54,6 +54,15 @@ export {
 } from './composables/createAdminTokenSession'
 
 export {
+  createAdminFlagSession,
+  readAdminFlagFromStorage,
+  writeAdminFlagToStorage,
+  DEFAULT_ADMIN_FLAG_TRUTHY,
+  type CreateAdminFlagSessionOptions,
+  type AdminFlagSession,
+} from './composables/createAdminFlagSession'
+
+export {
   createAdminRequest,
   createAdminRequestRaw,
   AdminRequestError,
@@ -108,6 +117,14 @@ export {
   getSystemConfigSection,
   listedSystemConfigGroups,
   auditSystemConfigSectionCoverage,
+  toErrorMessage,
+  hasBatchFailures,
+  resolveBatchToastType,
+  formatBatchCountsMessage,
+  buildBatchToast,
+  formatDefaultBatchMixedMessage,
+  DEFAULT_ADMIN_BATCH_LIMIT,
+  checkAdminBatchLimit,
 } from './utils'
 
 export {
@@ -126,6 +143,12 @@ export type {
   SystemConfigGroupedBlock,
   BuildActiveGroupedOptions,
   SystemConfigCoverageAudit,
+  AdminBatchCounts,
+  AdminBatchToast,
+  AdminBatchLimitOk,
+  AdminBatchLimitExceeded,
+  AdminBatchLimitCheck,
+  CheckAdminBatchLimitOptions,
 } from './utils'
 
 export {

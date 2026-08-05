@@ -2004,3 +2004,26 @@
     white-space: normal;
   }
 }
+
+/* ── Header 语言切换（AdminShell #header-actions） ── */
+.lang-select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  border-radius: var(--r-sm, 6px);
+  background: var(--tg-secondary-bg, #151b28);
+  color: var(--tg-text, #f0f2f5);
+  font-size: 12px;
+  color-scheme: dark;
+  cursor: pointer;
+  outline: none;
+}
+
+.lang-select:focus-visible {
+  border-color: var(--admin-accent, #f59e0b);
+}
+
+.lang-select option {
+  background: var(--tg-secondary-bg, #151b28);
+  color: var(--tg-text, #f0f2f5);
+}

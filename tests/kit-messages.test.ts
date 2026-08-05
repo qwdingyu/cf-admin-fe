@@ -5,7 +5,7 @@ import {
 } from '../src/i18n/kit-messages'
 
 describe('adminKitMessages', () => {
-  it('ships zh-CN and en with required kit sections', () => {
+  it('提供包含必需 kit 区块的 zh-CN 与 en', () => {
     for (const locale of ['zh-CN', 'en'] as const) {
       const m = adminKitMessages[locale]
       expect(m.pagination.total).toBeTruthy()
@@ -19,10 +19,12 @@ describe('adminKitMessages', () => {
       expect(m.adminLogs.presetOrder).toBeTruthy()
       expect(m.adminConfig.title).toBeTruthy()
       expect(m.adminConfig.save).toBeTruthy()
+      expect(m.adminConfig.loadFailed).toBeTruthy()
+      expect(m.adminConfig.resetConfirm).toBeTruthy()
     }
   })
 
-  it('mergeAdminKitMessages lets host override kit defaults', () => {
+  it('mergeAdminKitMessages 允许宿主覆盖 kit 默认值', () => {
     const merged = mergeAdminKitMessages(
       { adminLayout: { logout: 'Sign out now' }, extra: 1 },
       'en',

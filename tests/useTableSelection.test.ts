@@ -7,8 +7,8 @@ interface Row {
   locked?: boolean
 }
 
-describe('useTableSelection (kit export)', () => {
-  it('selects only selectable rows when selecting the visible page', () => {
+describe('useTableSelection（kit 导出）', () => {
+  it('全选可见页时只选中可选择的行', () => {
     const rows = ref<Row[]>([
       { id: 'a' },
       { id: 'b', locked: true },
@@ -25,7 +25,7 @@ describe('useTableSelection (kit export)', () => {
     expect(selection.allVisibleSelected.value).toBe(true)
   })
 
-  it('supports shift range selection and deselection', () => {
+  it('支持 shift 范围选择与取消选择', () => {
     const rows = ref<Row[]>(['a', 'b', 'c', 'd'].map((id) => ({ id })))
     const selection = useTableSelection(rows, (row) => row.id)
 
@@ -37,7 +37,7 @@ describe('useTableSelection (kit export)', () => {
     expect(selection.selectedIds.value).toEqual([])
   })
 
-  it('drops selections and the range anchor when rows leave the current view', async () => {
+  it('当行离开当前视图时丢弃选择与范围锚点', async () => {
     const rows = ref<Row[]>([{ id: 'a' }, { id: 'b' }])
     const selection = useTableSelection(rows, (row) => row.id)
     selection.setSelected('a', true)

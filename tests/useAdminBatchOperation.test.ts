@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { useAdminBatchOperation } from '@usethink/cf-admin-fe'
 
-describe('useAdminBatchOperation (kit export)', () => {
-  it('tracks progress and returns failed items for a focused retry', async () => {
+describe('useAdminBatchOperation（kit 导出）', () => {
+  it('跟踪进度并返回失败项以支持定向重试', async () => {
     const batch = useAdminBatchOperation()
     const action = vi.fn(async (item: string) => {
       if (item === 'b') throw new Error('failed')
@@ -21,7 +21,7 @@ describe('useAdminBatchOperation (kit export)', () => {
     expect(batch.operating.value).toBe(false)
   })
 
-  it('rejects overlapping runs without starting a second operation', async () => {
+  it('拒绝重叠运行，不启动第二次操作', async () => {
     let release!: () => void
     const pending = new Promise<void>((resolve) => {
       release = resolve

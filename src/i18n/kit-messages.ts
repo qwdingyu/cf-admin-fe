@@ -1,14 +1,14 @@
 /**
- * Minimum i18n messages kit components expect.
- * Host apps should deep-merge these under their locale messages so batch-copied
- * admins do not miss `pagination.*` / `confirm.*` / ConfigField keys.
+ * kit 组件所需的最小 i18n 消息集。
+ * 宿主应用应将它们深度合并到本地化消息中，使批量复制的
+ * 管理端不缺 `pagination.*` / `confirm.*` / ConfigField 键。
  *
- * Product-specific menus (`adminLayout.menu*`) stay in the product.
+ * 产品专属菜单（`adminLayout.menu*`）保留在产品侧。
  */
 
 export type AdminKitLocale = 'zh-CN' | 'en'
 
-/** Nested message tree compatible with vue-i18n `messages` */
+/** 与 vue-i18n `messages` 兼容的嵌套消息树 */
 export type AdminKitMessageTree = {
   pagination: Record<string, string>
   confirm: Record<string, string>
@@ -137,6 +137,12 @@ export const adminKitMessagesZhCN: AdminKitMessageTree = {
     noData: '暂无配置',
     sectionTabsLabel: '系统配置分区',
     itemCount: '{count} 项',
+    loadFailed: '加载系统配置失败',
+    notSynced: '，但当前页面未能刷新前台配置；重新加载页面后可同步',
+    resetConfirm: '确认重置 {key} 为默认值？',
+    resetFailed: '重置失败',
+    resetSuccess: '已重置',
+    clearing: '清除中…',
   },
 }
 
@@ -258,6 +264,13 @@ export const adminKitMessagesEn: AdminKitMessageTree = {
     noData: 'No configuration',
     sectionTabsLabel: 'Config sections',
     itemCount: '{count} items',
+    loadFailed: 'Failed to load system config',
+    notSynced:
+      ', but the public config could not be refreshed on this page. Reload the page to sync.',
+    resetConfirm: 'Confirm reset {key} to default?',
+    resetFailed: 'Reset failed',
+    resetSuccess: 'Reset successfully',
+    clearing: 'Clearing…',
   },
 }
 
@@ -267,8 +280,8 @@ export const adminKitMessages: Record<AdminKitLocale, AdminKitMessageTree> = {
 }
 
 /**
- * Shallow-merge kit messages into an existing locale bag (host wins on conflicts
- * only if you reverse the order — default: kit fills gaps, host overrides).
+ * 将 kit 消息浅合并到已有的本地化容器中（仅当反转顺序时宿主才在冲突中获胜
+ * — 默认：kit 填补空缺，宿主覆盖）。
  */
 export function mergeAdminKitMessages<T extends Record<string, unknown>>(
   host: T,

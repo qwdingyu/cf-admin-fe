@@ -54,10 +54,13 @@ export function useConfirmDialog() {
 
   /**
    * 简单确认：仅返回 boolean（兼容旧调用）。
-   * 需要读取 Checkbox 时请用 askConfirmWithOptions。
+   * 需要 Checkbox / requirePhrase 时请用 askConfirmWithOptions，或把 options 作为第二参传入。
    */
-  function askConfirm(message: string): Promise<boolean> {
-    return askConfirmWithOptions(message).then((r) => r.confirmed)
+  function askConfirm(
+    message: string,
+    options: ConfirmAskOptions = {},
+  ): Promise<boolean> {
+    return askConfirmWithOptions(message, options).then((r) => r.confirmed)
   }
 
   function askConfirmWithOptions(
