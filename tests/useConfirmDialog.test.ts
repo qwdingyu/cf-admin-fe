@@ -77,4 +77,28 @@ describe('useConfirmDialog (kit export)', () => {
       options: { force: false },
     })
   })
+
+  it('requirePhrase is set and cleared on dialog open/close', async () => {
+    const dialog = useConfirmDialog()
+
+    // 打开带 requirePhrase 的弹窗
+    const pending = dialog.askConfirmWithOptions('dangerous delete', {
+      requirePhrase: 'DELETE',
+    })
+    await nextTick()
+    expect(dialog.confirmRequirePhrase.value).toBe('DELETE')
+
+    // 关闭后清除
+    dialog.confirmVisible.value = false
+    await nextTick()
+    expect(dialog.confirmRequirePhrase.value).toBeNull()
+    await expect(pending).resolves.toMatchObject({ confirmed: false })
+
+    // 打开不带 requirePhrase 的弹窗
+    const pending2 = dialog.askConfirm('normal delete')
+    await nextTick()
+    expect(dialog.confirmRequirePhrase.value).toBeNull()
+    dialog.onConfirm()
+    await expect(pending2).resolves.toBe(true)
+  })
 })

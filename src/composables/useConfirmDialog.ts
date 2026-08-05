@@ -14,6 +14,11 @@ export type ConfirmAskOptions = {
   danger?: boolean
   /** 可选勾选项，默认全部未勾选；打开弹窗时按 defaultChecked 重置 */
   options?: ConfirmOptionDef[]
+  /**
+   * 须键入的确认短语（如硬删除的 "DELETE"）。
+   * 有值时确认按钮在输入完全匹配前禁用；与服务端 confirm 字面量对齐。
+   */
+  requirePhrase?: string
 }
 
 export type ConfirmResult = {
@@ -27,6 +32,8 @@ export function useConfirmDialog() {
   const confirmMessage = ref('')
   const confirmOptionDefs = ref<ConfirmOptionDef[]>([])
   const confirmOptionValues = ref<Record<string, boolean>>({})
+  /** 非空则弹窗要求键入该短语 */
+  const confirmRequirePhrase = ref<string | null>(null)
   let confirmCallback: ((result: ConfirmResult) => void) | null = null
 
   function snapshotOptions(): Record<string, boolean> {
@@ -62,6 +69,10 @@ export function useConfirmDialog() {
     const defs = options.options ?? []
     confirmOptionDefs.value = defs
     resetOptionValues(defs)
+    confirmRequirePhrase.value =
+      typeof options.requirePhrase === 'string' && options.requirePhrase.length > 0
+        ? options.requirePhrase
+        : null
     confirmVisible.value = true
     return new Promise((resolve) => {
       confirmCallback = (result) => resolve(result)
@@ -88,6 +99,9 @@ export function useConfirmDialog() {
       confirmCallback = null
       callback({ confirmed: false, options: snapshotOptions() })
     }
+    if (!visible) {
+      confirmRequirePhrase.value = null
+    }
   })
 
   return {
@@ -95,6 +109,7 @@ export function useConfirmDialog() {
     confirmMessage,
     confirmOptionDefs,
     confirmOptionValues,
+    confirmRequirePhrase,
     askConfirm,
     askConfirmWithOptions,
     onConfirm,
