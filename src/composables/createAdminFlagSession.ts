@@ -1,23 +1,22 @@
 /**
- * Local boolean admin guard flag (cookie-session products).
+ * Cookie 会话产品用的本地布尔管理端守卫 flag。
  *
- * True session is the HTTP cookie (Better Auth / similar). This only stores a
- * fast localStorage marker for route guards — parallel to
- * {@link createAdminTokenSession} for Bearer products.
+ * 真正的会话在 HTTP cookie（Better Auth 等）；此处只存 localStorage 快路径标记，
+ * 供路由守卫使用——与 Bearer 产品的 {@link createAdminTokenSession} 对称。
  *
- * Product owns: health probe, sign-in/out, OAuth/PKCE, ADMIN_* allowlists.
- * Kit owns: single-key read/write + one Vue ref handle (create once at module scope).
+ * 产品负责：健康探测、登录/登出、OAuth/PKCE、ADMIN_* 白名单。
+ * 套件负责：单 key 读写 + 一个 Vue ref 句柄（在模块作用域创建一次）。
  */
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 
 export const DEFAULT_ADMIN_FLAG_TRUTHY = '1'
 
 export type CreateAdminFlagSessionOptions = {
-  /** localStorage key (e.g. `cf_auth_admin_ok`) */
+  /** localStorage 键名（如 `cf_auth_admin_ok`） */
   storageKey: string
-  /** Stored value when logged-in; default `'1'` */
+  /** 已登录时写入的值；默认 `'1'` */
   truthyValue?: string
-  /** Override storage (tests); default `localStorage` when available */
+  /** 覆盖存储实现（测试用）；默认在可用时用 `localStorage` */
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
 }
 
@@ -62,17 +61,17 @@ export function writeAdminFlagToStorage(
     if (ok) store.setItem(storageKey, truthy)
     else store.removeItem(storageKey)
   } catch {
-    /* private mode / quota */
+    /* 隐私模式 / 配额不足 */
   }
 }
 
 export type AdminFlagSession = {
-  /** Reactive mirror of storage flag */
+  /** 与 storage flag 同步的响应式镜像 */
   loggedIn: Ref<boolean>
   isLoggedIn: ComputedRef<boolean>
-  /** Read storage (and optionally refresh ref when called as session.readFlag) */
+  /** 读 storage（作为 session.readFlag 调用时也可刷新 ref） */
   readFlag: () => boolean
-  /** Single write entry — true sets truthy, false removes */
+  /** 唯一写入入口：true 写入 truthy，false 删除键 */
   writeFlag: (ok: boolean) => void
   markLoggedIn: () => void
   clearSession: () => void
@@ -81,16 +80,16 @@ export type AdminFlagSession = {
 }
 
 /**
- * Vue session handle for a cookie-admin local guard flag.
- * Create **once** at product module scope (same pattern as createAdminTokenSession).
+ * Cookie 管理端本地守卫 flag 的 Vue 会话句柄。
+ * 在产品模块作用域 **创建一次**（与 createAdminTokenSession 同模式）。
  */
 export function createAdminFlagSession(
   options: CreateAdminFlagSessionOptions,
 ): AdminFlagSession {
   const storageKey = options.storageKey
   const truthyValue = options.truthyValue ?? DEFAULT_ADMIN_FLAG_TRUTHY
-  // When `storage` option is omitted, re-resolve each call so tests can stub
-  // localStorage after module load (node has no localStorage by default).
+  // 未传 `storage` 时每次调用重新解析，便于测试在模块加载后再 stub localStorage
+  // （Node 默认没有 localStorage）。
   const explicitStorage = options.storage
 
   function store() {

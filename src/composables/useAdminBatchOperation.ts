@@ -1,3 +1,7 @@
+/**
+ * 管理端逐条串行批处理：进度 ref + 成功/失败汇总。
+ * 服务端一次返回 `{ success, failed }` 的接口请改用 `buildBatchToast` / `resolveBatchToastType`。
+ */
 import { ref } from 'vue'
 
 export interface AdminBatchOperationResult<T> {

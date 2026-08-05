@@ -8,7 +8,9 @@
     "src",
     "dist",
     "recipes",
-    "README.md"
+    "docs",
+    "README.md",
+    "LICENSE"
   ],
   "main": "./src/index.ts",
   "module": "./src/index.ts",
@@ -51,7 +53,8 @@
     "./components/ConfigField.vue": "./src/components/ConfigField.vue",
     "./components/AdminShell.vue": "./src/components/AdminShell.vue",
     "./components/AdminLoginShell.vue": "./src/components/AdminLoginShell.vue",
-    "./recipes/*": "./recipes/*"
+    "./recipes/*": "./recipes/*",
+    "./components/AdminMetadataDetail.vue": "./src/components/AdminMetadataDetail.vue"
   },
   "sideEffects": [
     "**/*.css"
@@ -77,7 +80,9 @@
     "type-check": "tsc --noEmit -p tsconfig.build.json && vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "clean": "node scripts/clean-dist.mjs"
   },
   "keywords": [
     "admin",

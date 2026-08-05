@@ -2,6 +2,8 @@
 
 这些文件是**起点模板**，不是运行时导入。将它们复制（或重新导出）到你的产品 `src/` 目录下，然后补齐产品专属部分（菜单、领域 API 方法、登录 UI）。
 
+**完整用法、注意事项、能力榨干清单：** 见 [`docs/002_cf-admin-fe使用说明书与注意事项.md`](../docs/002_cf-admin-fe使用说明书与注意事项.md)。
+
 ## 推荐复制顺序
 
 | 步骤 | Recipe | 产品路径（示例） |
@@ -17,7 +19,7 @@
 | 7 | 样式 | `import '@usethink/cf-admin-fe/styles'` **或** `@import` 基础样式（+ 登录 CSS） |
 | 8 | 应用外壳 | 在应用根节点挂载一次 `ToastContainer` |
 | 9 | 登录 | 用 `AdminLoginShell` 包裹**产品**表单；用 `resolveAdminLoginRedirect` 处理 `?redirect=` |
-| 10 | 列表页 | `useAdminListLoader` + `useTablePagination` + 领域 fetch |
+| 10 | 列表页 | 见 `list-page.snippet.ts`：`useAdminListLoader` + 分页/多选 + `toErrorMessage` / `copyWithToast`；**先确认**后端是 string query 还是 number body offset |
 
 ### 两种一等会话模型
 
@@ -61,25 +63,68 @@ import {
 
 // catch
 showToast(toErrorMessage(e), 'error')
-// list loader
+// 列表 loader
 onError: (err) => toErrorMessage(err, t('…loadFailed'))
 
-// server batch response { success, failed }
+// 服务端批量响应 { success, failed }
 const toast = buildBatchToast(res, {
   mixed: '完成：成功 {success}，失败 {failed}',
   success: '已处理 {count} 条',
 })
 showToast(toast.message, toast.type)
 
-// or keep vue-i18n strings and only reuse tone:
+// 或保留 vue-i18n 文案，只复用成功/失败色调：
 showToast(t('…', counts), resolveBatchToastType(counts))
 
-// multi-select cap before POST
-const limitCheck = checkAdminBatchLimit(ids, { unit: '人' }) // default 20
+// POST 前多选上限
+// 默认 20 = auth / docs 风格；后端若 z.array.max(200) 必须传 limit: 200
+const limitCheck = checkAdminBatchLimit(ids, { unit: '人' })
+// shop 示例：checkAdminBatchLimit(ids, { limit: 200, unit: '单' })
 if (!limitCheck.ok) {
   showToast(limitCheck.message, 'error')
   return
 }
 ```
 
-不要将领域成功文案或硬删除策略用语放入工具包 — 只放纯形状（pure shape）。
+不要把业务成功文案或硬删除策略用语放进套件——只放纯形状。  
+**`limit` 必须与后端单次批量 max 一致**，默认 20 不是「所有 CF 产品的真理」。
+
+## 列表 limit / offset（string vs number）
+
+| 形态 | 工具 | 参考产品 |
+|---|---|---|
+| `URLSearchParams` / query：`limit`、`offset` 为 **字符串** | `buildAdminOffsetParams(page, limit)` 或 `applyAdminOffsetParams` | cf-lottery 平台审计、租户、webhook、兑换码 |
+| 类型化 filter / body：`limit`、`offset` 为 **数字** | **手写** `(page - 1) * limit`；**不要**套 string helper | cf-shop 余额 / 充值 / 代金券等 |
+| Cursor | 产品自管 | shop 部分订单/日志 |
+
+`buildAdminOffsetParams` 的返回值是 `{ limit: string; offset: string }`，塞进需要 `number` 的 TypeScript filter 会类型错误或静默把数字变成字符串——属于误用，不是「再抽一个兼容层就能糊弄过去」。
+
+完整对照与升级清单：`docs/002` **§5.8**。
+
+## 复制 + toast（0.2.6+）
+
+```ts
+import { copyWithToast } from '@usethink/cf-admin-fe/composables'
+// 或产品 reexport：@/composables/useClipboard
+
+const ok = await copyWithToast(text, {
+  successMessage: t('…copySuccess'),
+  errorMessage: t('…copyFailed'),
+})
+if (ok) {
+  // 可选：关弹层、清选中
+}
+```
+
+- **`copyWithToast`**：剪贴板 + 全局 toast（管理端列表/详情主路径）
+- **`copyText(text, event)`**：按钮内 ✅/❌（前台交付明细等，不抢 toast）
+- **`writeClipboardText`**：仅写入，由调用方自管反馈（例如创建成功后静默复制链接）
+
+## 列表页骨架
+
+见 [`list-page.snippet.ts`](./list-page.snippet.ts)（含形态 A/B 注释与 batch `limit` 提示）。
+
+## 审计元数据
+
+- 纯函数：`formatMetadata`（旧页、自研详情 markup 足够时只用这个）
+- 组件：`AdminMetadataDetail` — **新审计详情页优先**；已有产品详情 DOM 的旧页 **不必** 为对齐而全量迁移（见 docs/001 R4 尾巴、docs/002 步骤 11）

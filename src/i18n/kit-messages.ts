@@ -280,8 +280,8 @@ export const adminKitMessages: Record<AdminKitLocale, AdminKitMessageTree> = {
 }
 
 /**
- * 将 kit 消息浅合并到已有的本地化容器中（仅当反转顺序时宿主才在冲突中获胜
- * — 默认：kit 填补空缺，宿主覆盖）。
+ * 将套件消息浅合并进宿主本地化对象。
+ * 默认：套件补空缺，宿主同名键覆盖套件（产品文案优先）。
  */
 export function mergeAdminKitMessages<T extends Record<string, unknown>>(
   host: T,

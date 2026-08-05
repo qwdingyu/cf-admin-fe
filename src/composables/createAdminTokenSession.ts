@@ -1,8 +1,8 @@
 /**
- * Generic admin Bearer-token session (localStorage + TTL).
+ * 通用管理端 Bearer token 会话（localStorage + TTL）。
  *
- * Products wire product-specific keys / impersonation / platform role on top.
- * Cookie-session products use {@link createAdminFlagSession} instead (no Bearer).
+ * 产品在其上叠加产品专属 key / 伪装 / 平台角色。
+ * Cookie 会话产品改用 {@link createAdminFlagSession}（无 Bearer）。
  */
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 
@@ -11,11 +11,11 @@ export type StoredAdminToken = { token: string; expiry: number }
 export const DEFAULT_ADMIN_TOKEN_TTL_MS = 8 * 60 * 60 * 1000
 
 export type CreateAdminTokenSessionOptions = {
-  /** localStorage key (e.g. `admin_token`) */
+  /** localStorage 键名（如 `admin_token`） */
   storageKey: string
-  /** Session lifetime; default 8h to match typical verify-jwt session JWT */
+  /** 会话有效期；默认 8 小时，对齐常见 verify-jwt 会话 JWT */
   ttlMs?: number
-  /** Override storage (tests); default `localStorage` when available */
+  /** 覆盖存储实现（测试用）；默认在可用时用 `localStorage` */
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
 }
 
@@ -32,9 +32,9 @@ function resolveStorage(
 }
 
 /**
- * Parse a stored token record.
- * - Object with token+expiry: honour TTL; clear key when expired
- * - Legacy bare string: keep for one-shot migration (no auto-clear)
+ * 解析已存储的 token 记录。
+ * - 含 token+expiry 的对象：遵守 TTL；过期则清除键
+ * - 旧版裸字符串：保留一次迁移（不自动清除）
  */
 export function parseStoredAdminToken(
   raw: string | null,
@@ -50,7 +50,7 @@ export function parseStoredAdminToken(
         try {
           storage.removeItem(options.storageKey)
         } catch {
-          /* ignore */
+          /* 忽略清除失败 */
         }
       }
       return ''
@@ -85,8 +85,8 @@ export type AdminTokenSession = {
 }
 
 /**
- * Vue session handle for a single admin token key.
- * Call `readToken` from router guards outside setup.
+ * 单个管理端 token 键的 Vue 会话句柄。
+ * 在 setup 外的路由守卫中调用 `readToken`。
  */
 export function createAdminTokenSession(
   options: CreateAdminTokenSessionOptions,
@@ -109,7 +109,7 @@ export function createAdminTokenSession(
     try {
       storage.setItem(storageKey, JSON.stringify(stored))
     } catch {
-      /* private mode */
+      /* 隐私模式 */
     }
   }
 
@@ -135,8 +135,8 @@ export function createAdminTokenSession(
 }
 
 /**
- * Convenience composable: default key `admin_token`, 8h TTL (cf-shop shape).
- * Multi-tenant / impersonation products should call {@link createAdminTokenSession} directly.
+ * 便捷组合式：默认键 `admin_token`、8 小时 TTL（cf-shop 形态）。
+ * 多租户 / 伪装登录产品应直接调用 {@link createAdminTokenSession}。
  */
 export function useAdminTokenSession(
   options?: Partial<CreateAdminTokenSessionOptions>,

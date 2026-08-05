@@ -15,6 +15,8 @@ describe('cf-admin-fe 公共 API 表面', () => {
     expect(typeof root.useToast).toBe('function')
     expect(typeof root.useAdminBatchOperation).toBe('function')
     expect(typeof root.writeClipboardText).toBe('function')
+    expect(typeof root.copyWithToast).toBe('function')
+    expect(typeof root.copyText).toBe('function')
     expect(typeof root.createAdminTokenSession).toBe('function')
     expect(typeof root.createAdminFlagSession).toBe('function')
     expect(typeof root.readAdminFlagFromStorage).toBe('function')
@@ -54,6 +56,8 @@ describe('cf-admin-fe 公共 API 表面', () => {
     expect(typeof root.formatDefaultBatchMixedMessage).toBe('function')
     expect(root.DEFAULT_ADMIN_BATCH_LIMIT).toBe(20)
     expect(typeof root.formatMetadata).toBe('function')
+    expect(typeof root.buildAdminOffsetParams).toBe('function')
+    expect(typeof root.applyAdminOffsetParams).toBe('function')
   })
 
   it('以 Vue define 对象导出外壳组件', async () => {

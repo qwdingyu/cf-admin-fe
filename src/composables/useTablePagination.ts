@@ -1,7 +1,13 @@
+/**
+ * 管理端表格 offset 分页状态（page / limit / total）。
+ * 列表请求与列定义仍由产品页面负责。
+ */
 import { ref, computed, type Ref, type ComputedRef } from 'vue'
 
 export interface UseTablePaginationOptions {
+  /** 初始页码；默认 1 */
   initialPage?: number
+  /** 初始每页条数；默认 20 */
   initialLimit?: number
 }
 

@@ -12,8 +12,8 @@ declare module '*.css' {
 }
 
 /**
- * Host apps (shop/lottery/auth) inject vue-i18n; kit components call `$t('pagination.*')` etc.
- * Declared on both entry points so vue-tsc consumers share one augmentation path.
+ * 宿主应用（shop / lottery / auth）注入 vue-i18n；套件组件会调用 `$t('pagination.*')` 等。
+ * 在两个入口都声明，便于 vue-tsc 消费方共用同一处类型增强。
  */
 declare module 'vue' {
   interface ComponentCustomProperties {

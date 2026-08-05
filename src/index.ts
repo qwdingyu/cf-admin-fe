@@ -40,6 +40,8 @@ export {
 export {
   writeClipboardText,
   copyText,
+  copyWithToast,
+  type CopyWithToastOptions,
 } from './composables/useClipboard'
 
 export {
@@ -126,6 +128,8 @@ export {
   DEFAULT_ADMIN_BATCH_LIMIT,
   checkAdminBatchLimit,
   formatMetadata,
+  buildAdminOffsetParams,
+  applyAdminOffsetParams,
 } from './utils'
 
 export {
@@ -150,6 +154,7 @@ export type {
   AdminBatchLimitExceeded,
   AdminBatchLimitCheck,
   CheckAdminBatchLimitOptions,
+  AdminOffsetParams,
 } from './utils'
 
 export {

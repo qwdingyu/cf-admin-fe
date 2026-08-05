@@ -1,3 +1,6 @@
+/**
+ * 全局 toast 队列（模块单例）。应用根节点挂一次 `<ToastContainer />` 即可。
+ */
 import { ref } from 'vue'
 
 export type ToastType = 'success' | 'error' | 'info'

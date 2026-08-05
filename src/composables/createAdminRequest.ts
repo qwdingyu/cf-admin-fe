@@ -1,19 +1,19 @@
 /**
- * Factory for product admin HTTP clients.
+ * 产品管理端 HTTP 客户端工厂。
  *
- * CF products differ on:
- * - Auth: Bearer JWT (shop/lottery) vs cookie session (cf-auth)
- * - Success envelope: `res.ok` only vs `res.ok && data.ok`
- * - Error field: `error` vs `message`
- * - 401 side effects: clear token / full session wipe / redirect
- * - Token source: closure getToken vs per-call `token` (shop api/admin.ts)
+ * CF 各产品差异点：
+ * - 认证：Bearer JWT（shop/lottery）vs cookie 会话（cf-auth）
+ * - 成功判定：仅 `res.ok` vs `res.ok && data.ok`
+ * - 错误字段：`error` vs `message`
+ * - 401 副作用：清 token / 整会话清空 / 跳转登录
+ * - Token 来源：闭包 `getToken` vs 每次调用传 `token`（shop 的 api/admin.ts）
  *
- * Domain API methods stay in the product; this only unifies fetch + headers + 401.
+ * 业务 API 方法仍在产品侧；此处只统一 fetch、请求头与 401 处理。
  */
 
 export type AdminRequestResultMode = 'http-ok' | 'ok-envelope'
 
-/** Structured error so products can map to AdminApiError without re-parsing messages. */
+/** 结构化错误，便于产品映射到 AdminApiError，无需再解析 message 字符串。 */
 export class AdminRequestError extends Error {
   readonly status: number
   readonly code?: string
@@ -39,29 +39,29 @@ export class AdminRequestError extends Error {
 }
 
 export type CreateAdminRequestOptions = {
-  /** Optional API prefix (e.g. `''` or origin). Path may still be absolute. */
+  /** 可选 API 前缀（如 `''` 或 origin）。path 仍可为绝对地址。 */
   baseUrl?: string
-  /** Return current Bearer token; omit / empty → no Authorization header */
+  /** 返回当前 Bearer token；省略/空 → 不带 Authorization */
   getToken?: () => string | null | undefined
-  /** fetch credentials; cookie admins use `include` */
+  /** fetch credentials；cookie 管理端用 `include` */
   credentials?: RequestCredentials
   /**
-   * - `http-ok`: success when `res.ok` (cf-shop admin.ts style; body may omit `ok`)
-   * - `ok-envelope`: success when `res.ok && data.ok` (lottery / many list APIs)
+   * - `http-ok`：`res.ok` 即成功（cf-shop admin.ts 风格；body 可无 `ok`）
+   * - `ok-envelope`：`res.ok && data.ok`（lottery / 多数列表接口）
    */
   resultMode?: AdminRequestResultMode
-  /** Prefer `error` (shop) or `message` (lottery) when building Error */
+  /** 构造 Error 时优先取 `error`（shop）或 `message`（lottery） */
   errorField?: 'error' | 'message' | 'auto'
-  /** Called on HTTP 401 before throw; product clears session + redirects */
+  /** HTTP 401 且抛错前调用；产品负责清会话并跳转登录 */
   onUnauthorized?: (ctx: {
     path: string
     data: Record<string, unknown>
     response: Response
   }) => void
   /**
-   * Called after a successful response is accepted (http-ok / ok-envelope).
-   * Cookie admins use this to heal a missing local guard flag without wrapping
-   * every call site (cf-auth pattern). Bearer products usually omit.
+   * 成功响应被接受后调用（http-ok / ok-envelope）。
+   * Cookie 管理端用来「治愈」缺失的本地守卫 flag，无需每个调用点包一层（cf-auth 模式）。
+   * Bearer 产品通常省略。
    */
   onSuccess?: (ctx: {
     path: string
@@ -69,28 +69,28 @@ export type CreateAdminRequestOptions = {
     response: Response
   }) => void
   /**
-   * When false, 401 still throws but skips onUnauthorized
-   * (login token probe must not wipe an existing session).
+   * 为 false 时：401 仍抛错，但跳过 onUnauthorized
+   * （登录探测 token 时不得清掉已有会话）。
    */
   redirectOnUnauthorized?: boolean
-  /** Extra default headers merged under per-call headers */
+  /** 默认请求头，会被单次调用的 headers 覆盖合并 */
   defaultHeaders?: HeadersInit
   /**
-   * Optional message override for 401 when redirect is skipped (token probe).
-   * Shop uses a fixed “管理令牌无效” string with code INVALID_ADMIN_TOKEN.
+   * 跳过跳转时（token 探测）401 文案覆盖。
+   * Shop 使用固定「管理令牌无效」与 code INVALID_ADMIN_TOKEN。
    */
   unauthorizedProbeMessage?: string
   unauthorizedProbeCode?: string
 }
 
 export type AdminRequestCallOptions = RequestInit & {
-  /** Query string object; undefined/'' values skipped */
+  /** 查询参数；undefined / '' 会跳过 */
   params?: Record<string, string | number | boolean | Array<string | number> | undefined | null>
-  /** Override factory default for this call */
+  /** 覆盖工厂对本调用的 redirectOnUnauthorized 默认 */
   redirectOnUnauthorized?: boolean
   /**
-   * Per-call Bearer token (shop passes token into every domain API method).
-   * When set (including empty string), overrides factory `getToken`.
+   * 单次调用的 Bearer token（shop 每个域 API 方法都会传入）。
+   * 已设置时（含空字符串）覆盖工厂 `getToken`。
    */
   token?: string | null
 }
@@ -101,8 +101,8 @@ export type AdminRequestFn = <T = unknown>(
 ) => Promise<T>
 
 /**
- * Non-JSON admin fetch (blob template / export downloads).
- * Does not parse success bodies; only checks `res.ok` and handles 401.
+ * 非 JSON 管理端请求（blob 模板 / 导出下载）。
+ * 不解析成功 body；只检查 `res.ok` 并处理 401。
  */
 export type AdminRequestRawFn = (
   path: string,
@@ -155,12 +155,12 @@ function isSuccess(
 ): boolean {
   if (!res.ok) return false
   if (mode === 'http-ok') return true
-  // ok-envelope (lottery / many CF admin APIs): require explicit ok:true
+  // ok-envelope（lottery / 多数 CF 管理端 API）：要求显式 ok:true
   return data.ok === true
 }
 
 /**
- * Build a reusable `adminRequest(path, init)` function.
+ * 构建可复用的 `adminRequest(path, init)`。
  */
 export function createAdminRequest(factory: CreateAdminRequestOptions = {}): AdminRequestFn {
   const baseUrl = factory.baseUrl ?? ''
@@ -191,7 +191,7 @@ export function createAdminRequest(factory: CreateAdminRequestOptions = {}): Adm
       callToken !== undefined ? callToken : factory.getToken?.()
     if (token) headers.set('Authorization', `Bearer ${token}`)
 
-    // JSON default; FormData must keep browser multipart boundary.
+    // 默认 JSON；FormData 须保留浏览器 multipart boundary。
     if (!(fetchOptions.body instanceof FormData) && !headers.has('Content-Type')) {
       headers.set('Content-Type', 'application/json')
     }
@@ -231,7 +231,7 @@ export function createAdminRequest(factory: CreateAdminRequestOptions = {}): Adm
     try {
       factory.onSuccess?.({ path, data, response: res })
     } catch {
-      /* product heal must not break successful payloads */
+      /* 产品侧 heal 不得打断已成功的载荷 */
     }
 
     return data as T
@@ -239,8 +239,8 @@ export function createAdminRequest(factory: CreateAdminRequestOptions = {}): Adm
 }
 
 /**
- * Build a raw `adminRequestRaw(path, init)` for binary / non-JSON responses.
- * Shares token, params, headers, and 401 behaviour with {@link createAdminRequest}.
+ * 构建 raw `adminRequestRaw(path, init)`，用于二进制 / 非 JSON 响应。
+ * 与 {@link createAdminRequest} 共享 token、params、headers 与 401 行为。
  */
 export function createAdminRequestRaw(
   factory: CreateAdminRequestOptions = {},
@@ -271,7 +271,7 @@ export function createAdminRequestRaw(
     const token = callToken !== undefined ? callToken : factory.getToken?.()
     if (token) headers.set('Authorization', `Bearer ${token}`)
 
-    // Do not force JSON Content-Type on raw downloads.
+    // raw 下载不强加 JSON Content-Type。
     const res = await fetch(url, {
       ...fetchOptions,
       headers,
@@ -279,11 +279,11 @@ export function createAdminRequestRaw(
     })
 
     if (res.ok) {
-      // Align with createAdminRequest: cookie flag heal / product hooks on raw downloads too.
+      // 与 createAdminRequest 对齐：raw 下载也可触发 cookie flag 治愈 / 产品钩子。
       try {
         factory.onSuccess?.({ path, data: {}, response: res })
       } catch {
-        /* product heal must not break successful downloads */
+        /* 产品侧 heal 不得打断已成功的下载 */
       }
       return res
     }
@@ -310,7 +310,7 @@ export function createAdminRequestRaw(
     }
 
     throw new AdminRequestError(
-      pickErrorMessage(data, res.status, errorField) || `Admin request failed: ${res.status}`,
+      pickErrorMessage(data, res.status, errorField) || `管理端请求失败：${res.status}`,
       res.status,
       {
         code: pickCode(data) || 'ADMIN_ERROR',

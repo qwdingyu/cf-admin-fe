@@ -31,6 +31,8 @@ export {
 export {
   writeClipboardText,
   copyText,
+  copyWithToast,
+  type CopyWithToastOptions,
 } from './useClipboard'
 
 export {

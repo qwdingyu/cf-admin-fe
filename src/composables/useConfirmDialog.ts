@@ -1,3 +1,7 @@
+/**
+ * 确认弹窗状态机：与 `<ConfirmDialog />` 配对使用。
+ * 支持可选勾选项与 `requirePhrase` 键入确认。
+ */
 import { ref, watch } from 'vue'
 
 export type ConfirmOptionDef = {
@@ -5,7 +9,7 @@ export type ConfirmOptionDef = {
   label: string
   /** 补充说明，显示在 label 下方 */
   hint?: string
-  /** 默认 false */
+  /** 默认是否勾选；默认 false */
   defaultChecked?: boolean
 }
 

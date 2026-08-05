@@ -1,3 +1,7 @@
+/**
+ * 后台列表通用的加载生命周期：loading / loadError / 竞态安全的序号。
+ * 业务请求、列定义、筛选逻辑保留在产品页面中。
+ */
 import { ref, type Ref } from 'vue'
 
 export type UseAdminListLoaderOptions = {
@@ -49,13 +53,9 @@ export type UseAdminListLoaderReturn = {
 function defaultErrorMessage(err: unknown): string {
   if (err instanceof Error && err.message) return err.message
   if (typeof err === 'string' && err) return err
-  return 'Load failed'
+  return '加载失败'
 }
 
-/**
- * 后台列表通用的加载生命周期：loading / loadError / 竞态安全的序号。
- * 业务请求、列定义、筛选逻辑保留在产品页面中。
- */
 export function useAdminListLoader(
   options: UseAdminListLoaderOptions = {},
 ): UseAdminListLoaderReturn {

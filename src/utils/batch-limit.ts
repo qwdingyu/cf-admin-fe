@@ -1,6 +1,11 @@
 /**
  * 在调用服务端批量接口前，守卫管理端的多选数量。
- * cf-auth（及 docs/020 风格 API）通常每次请求上限为 20 条。
+ *
+ * 默认上限 {@link DEFAULT_ADMIN_BATCH_LIMIT}（20）对齐 **cf-auth** / docs 风格 API。
+ * 后端若为 `z.array(...).max(N)` 且 N≠20（例如 cf-shop 订单/卡密/日志批量 **200**），
+ * 必须传入 `options.limit: N`，否则会在未达后端上限前误拦，或（反过来）默认过宽时漏拦。
+ *
+ * 单位词 `unit` 只影响默认中文提示；完整文案可用 `message` 覆盖。
  */
 
 export const DEFAULT_ADMIN_BATCH_LIMIT = 20
@@ -39,6 +44,7 @@ function defaultOverLimitMessage(limit: number, unit?: string): string {
 
 /**
  * @param selection - 选中的 id 列表，或预先计算好的数量
+ * @param options.limit - 单次最大条数；省略则用 {@link DEFAULT_ADMIN_BATCH_LIMIT}（20）
  */
 export function checkAdminBatchLimit(
   selection: readonly unknown[] | number,
