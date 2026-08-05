@@ -1,6 +1,6 @@
 {
   "name": "@usethink/cf-admin-fe",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Vue 3 frontend admin kit for CF product family — composables, shell, ConfigField, list loader, login chrome, request/token/raw factories, error/batch helpers, system-config engine, nav helpers, i18n seeds, recipes (FE only; not cf-core)",
   "type": "module",
   "private": false,
