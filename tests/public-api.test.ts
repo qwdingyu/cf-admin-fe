@@ -53,6 +53,7 @@ describe('cf-admin-fe 公共 API 表面', () => {
     expect(typeof root.checkAdminBatchLimit).toBe('function')
     expect(typeof root.formatDefaultBatchMixedMessage).toBe('function')
     expect(root.DEFAULT_ADMIN_BATCH_LIMIT).toBe(20)
+    expect(typeof root.formatMetadata).toBe('function')
   })
 
   it('以 Vue define 对象导出外壳组件', async () => {
@@ -65,6 +66,7 @@ describe('cf-admin-fe 公共 API 表面', () => {
     expect(components.ConfigField).toBeTruthy()
     expect(components.AdminShell).toBeTruthy()
     expect(components.AdminLoginShell).toBeTruthy()
+    expect(components.AdminMetadataDetail).toBeTruthy()
     expect(typeof components.AdminPagination).toBe('object')
   })
 

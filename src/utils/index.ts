@@ -69,3 +69,7 @@ export {
   type AdminBatchLimitCheck,
   type CheckAdminBatchLimitOptions,
 } from './batch-limit'
+
+export {
+  formatMetadata,
+} from './format-metadata'

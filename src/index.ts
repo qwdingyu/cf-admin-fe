@@ -1,10 +1,10 @@
 /**
- * @usethink/cf-admin-fe — Vue 3 admin foundation for CF product family.
+ * @usethink/cf-admin-fe — CF 产品族 Vue 3 管理端基础套件。
  *
- * Import composables from root or `@usethink/cf-admin-fe/composables`.
- * Import components from `@usethink/cf-admin-fe/components`.
- * Import utils from `@usethink/cf-admin-fe/utils`.
- * Import styles: `import '@usethink/cf-admin-fe/styles'`.
+ * - 组合式：根入口或 `@usethink/cf-admin-fe/composables`
+ * - 组件：`@usethink/cf-admin-fe/components`
+ * - 工具：`@usethink/cf-admin-fe/utils`
+ * - 样式：`import '@usethink/cf-admin-fe/styles'`
  */
 
 export {
@@ -125,6 +125,7 @@ export {
   formatDefaultBatchMixedMessage,
   DEFAULT_ADMIN_BATCH_LIMIT,
   checkAdminBatchLimit,
+  formatMetadata,
 } from './utils'
 
 export {
@@ -175,4 +176,6 @@ export { default as ToastContainer } from './components/ToastContainer.vue'
 export { default as ConfigField } from './components/ConfigField.vue'
 export { default as AdminShell } from './components/AdminShell.vue'
 export { default as AdminLoginShell } from './components/AdminLoginShell.vue'
+export { default as AdminMetadataDetail } from './components/AdminMetadataDetail.vue'
 export type { AdminShellMenuItem } from './components/AdminShell.vue'
+export type { AdminLogEntry } from './components/AdminMetadataDetail.vue'
